@@ -30,7 +30,10 @@ TEXTS = {
         "score": "總分 {score} 分（{level}為 {min}–{max} 分）",
         "capped": "等級已調降：{score_level} → {level}",
         "allocation": "資產配置區間",
-        "illustrative": "示意用途、非實務建議：題目配分與資產配置比例皆為示意值，沒有研究或回測依據。",
+        "illustrative": (
+            "示意用途、非實務建議：題目配分與資產配置比例皆為示意值，沒有研究或回測依據。"
+            "風險等級的名稱與描述為 AI 生成，不取自任何金融機構的問卷。"
+        ),
         "asset": "資產",
         "share": "比例",
         "amount": "金額（元）",
