@@ -142,10 +142,21 @@ def test_readmes_link_to_each_other():
 
 @pytest.mark.parametrize("lang", LANGS)
 def test_readme_screenshots_exist_and_are_in_its_language(lang):
-    paths = re.findall(r"!\[[^\]]+\]\((.*?)\)", (ROOT / READMES[lang]).read_text(encoding="utf-8"))
-    assert len(paths) == 3
-    for path in paths:
+    """該語言的截圖三張；另有一個表格並陳同一個畫面的兩種語言，是唯一可以放其他語言圖片的地方。"""
+    lines = (ROOT / READMES[lang]).read_text(encoding="utf-8").splitlines()
+    in_table, outside = (
+        re.findall(r"!\[[^\]]+\]\((.*?)\)", "\n".join(line for line in lines if line.startswith("|") is table))
+        for table in (True, False)
+    )
+    assert len(outside) == 3
+    for path in outside:
         assert path.startswith(f"assets/screenshots/{lang}/")
+        assert (ROOT / path).is_file()
+
+    assert len(in_table) == 2
+    name = Path(in_table[0]).name
+    assert in_table == [f"assets/screenshots/{column}/{name}" for column in ("en", "zh-TW")]
+    for path in in_table:
         assert (ROOT / path).is_file()
 
 

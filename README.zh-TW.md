@@ -57,6 +57,12 @@ python main.py           # notebook 請從同一個 shell 啟動 Jupyter
 
 ![資產配置區間表格與換算金額、示意值提示、建議文字與免責聲明](assets/screenshots/zh-TW/03-allocation.png)
 
+**兩種語言，結果相同**：網頁預設以英文開啟，可以切換成繁體中文。同樣的作答在兩種語言下，計分與風險等級完全相同，只有文字不同。
+
+| English（預設） | 繁體中文 |
+| -------- | -------- |
+| ![英文版問卷進行到第 4 題，右上角的語言切換按鈕選在 English](assets/screenshots/en/01-conversation.png) | ![同一個畫面的繁體中文版，前三題的回答相同，語言切換按鈕選在繁體中文](assets/screenshots/zh-TW/01-conversation.png) |
+
 ### 語言
 網頁預設以英文開啟。用頁面上方的按鈕可以切換成繁體中文，也可以切回英文（English）；已經作答的內容會保留。
 

@@ -57,6 +57,12 @@ After the questionnaire is completed, a rule engine calculates a risk score and 
 
 ![The table of asset allocation ranges with converted amounts, the notice that the values are illustrative, the advice and the disclaimer](assets/screenshots/en/03-allocation.png)
 
+**Two languages, same results**: the page opens in English by default and can be switched to Traditional Chinese (繁體中文). The same answers produce exactly the same score and risk level in both languages; only the text is different.
+
+| English (default) | 繁體中文 (Traditional Chinese) |
+| -------- | -------- |
+| ![The English version of the questionnaire at question 4, with English selected in the language switch at the top right](assets/screenshots/en/01-conversation.png) | ![The Traditional Chinese version of the same screen, with the same three answers and 繁體中文 selected in the language switch](assets/screenshots/zh-TW/01-conversation.png) |
+
 ### Languages
 The page opens in English by default. Use the buttons at the top of the page to switch to Traditional Chinese (繁體中文) or back; the answers already given are kept.
 
