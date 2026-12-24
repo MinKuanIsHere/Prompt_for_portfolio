@@ -31,10 +31,13 @@ const element = (tag, props, ...children) => {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+// 固定 locale：數字格式跟著介面語言，不跟著瀏覽器設定。
+const { format: formatNumber } = new Intl.NumberFormat("zh-TW");
+
 const range = (min, max, unit = "") =>
   min === max
-    ? `${min.toLocaleString()}${unit}`
-    : `${min.toLocaleString()}${unit}–${max.toLocaleString()}${unit}`;
+    ? `${formatNumber(min)}${unit}`
+    : `${formatNumber(min)}${unit}–${formatNumber(max)}${unit}`;
 
 // 對話區：每個 turn 是一題（題目加回答）或一份結果。
 // 「回上一題」與「重新來一次」會移除 turn，進行中的流程發現自己的 turn 已不在畫面上就停止。

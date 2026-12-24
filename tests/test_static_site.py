@@ -1,6 +1,7 @@
 """靜態版的資料與 JS 引擎必須與 Python 一致。"""
 
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -37,10 +38,22 @@ def test_expected_results_cover_every_combination():
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="需要 Node.js 才能執行 JS 引擎")
 def test_js_engine_matches_expected_results():
+    # 用德文 locale 執行（千分位是句點），順便證明輸出不受執行環境的語言影響。
     result = subprocess.run(
-        ["node", "tools/verify_engine.mjs"], cwd=ROOT, capture_output=True, encoding="utf-8"
+        ["node", "tools/verify_engine.mjs"],
+        cwd=ROOT,
+        env=os.environ | {"LC_ALL": "de_DE.UTF-8"},
+        capture_output=True,
+        encoding="utf-8",
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("name", ["app.js", "engine.js"])
+def test_number_format_does_not_depend_on_browser_locale(name):
+    source = (ROOT / "static" / name).read_text(encoding="utf-8")
+    assert re.findall(r"NumberFormat\((.*?)\)", source) == ['"zh-TW"']
+    assert "toLocaleString" not in source
 
 
 def test_index_uses_only_existing_relative_files():

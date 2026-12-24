@@ -5,7 +5,7 @@
  */
 
 // 固定 locale：建議文字不能隨瀏覽器語言改變。
-const { format: formatAmount } = new Intl.NumberFormat("en-US");
+const { format: formatAmount } = new Intl.NumberFormat("zh-TW");
 
 // 外部輸入以跳脫形式放進錯誤訊息，格式比照 Python 的 repr。
 const quote = (value) => `'${JSON.stringify(value).slice(1, -1)}'`;
