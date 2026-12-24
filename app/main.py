@@ -15,11 +15,11 @@ from app.overrides import apply_caps, cap_notice
 from app.questionnaire import QUESTIONS
 from app.scoring import InvalidAnswersError, risk_level, total_score
 
-STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+ROOT_DIR = Path(__file__).resolve().parent.parent
 
 # 內建的 /docs 與 /redoc 會從 CDN 載入資源，與「完全離線」的要求衝突，因此關閉。
 app = FastAPI(title="投資風險屬性評估", docs_url=None, redoc_url=None)
-app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+app.mount("/static", StaticFiles(directory=ROOT_DIR / "static"), name="static")
 
 
 @app.exception_handler(InvalidAnswersError)
@@ -39,7 +39,7 @@ async def invalid_request(request: Request, exc: RequestValidationError) -> JSON
 
 @app.get("/", include_in_schema=False)
 def index() -> FileResponse:
-    return FileResponse(STATIC_DIR / "index.html")
+    return FileResponse(ROOT_DIR / "index.html")
 
 
 @app.get("/api/questionnaire")

@@ -1,0 +1,401 @@
+{
+  "questions": [
+    {
+      "id": "age",
+      "text": "您的年齡是？",
+      "options": [
+        {
+          "id": "a",
+          "label": "65 歲以上",
+          "score": 1
+        },
+        {
+          "id": "b",
+          "label": "55–64 歲",
+          "score": 2
+        },
+        {
+          "id": "c",
+          "label": "45–54 歲",
+          "score": 3
+        },
+        {
+          "id": "d",
+          "label": "35–44 歲",
+          "score": 4
+        },
+        {
+          "id": "e",
+          "label": "未滿 35 歲",
+          "score": 5
+        }
+      ]
+    },
+    {
+      "id": "experience",
+      "text": "您有多少年的投資經驗（股票、基金、債券等）？",
+      "options": [
+        {
+          "id": "a",
+          "label": "沒有經驗",
+          "score": 1
+        },
+        {
+          "id": "b",
+          "label": "未滿 1 年",
+          "score": 2
+        },
+        {
+          "id": "c",
+          "label": "1 年以上，未滿 3 年",
+          "score": 3
+        },
+        {
+          "id": "d",
+          "label": "3 年以上，未滿 10 年",
+          "score": 4
+        },
+        {
+          "id": "e",
+          "label": "10 年以上",
+          "score": 5
+        }
+      ]
+    },
+    {
+      "id": "horizon",
+      "text": "這筆資金預計多久之後才會動用？",
+      "options": [
+        {
+          "id": "a",
+          "label": "未滿 1 年",
+          "score": 1
+        },
+        {
+          "id": "b",
+          "label": "1 年以上，未滿 3 年",
+          "score": 2
+        },
+        {
+          "id": "c",
+          "label": "3 年以上，未滿 5 年",
+          "score": 3
+        },
+        {
+          "id": "d",
+          "label": "5 年以上，未滿 10 年",
+          "score": 4
+        },
+        {
+          "id": "e",
+          "label": "10 年以上",
+          "score": 5
+        }
+      ]
+    },
+    {
+      "id": "asset_share",
+      "text": "這筆資金約占您可動用資產（存款與投資）的多少？",
+      "options": [
+        {
+          "id": "a",
+          "label": "超過 80%",
+          "score": 1
+        },
+        {
+          "id": "b",
+          "label": "超過 60%，至 80%",
+          "score": 2
+        },
+        {
+          "id": "c",
+          "label": "超過 40%，至 60%",
+          "score": 3
+        },
+        {
+          "id": "d",
+          "label": "超過 20%，至 40%",
+          "score": 4
+        },
+        {
+          "id": "e",
+          "label": "20% 以下",
+          "score": 5
+        }
+      ]
+    },
+    {
+      "id": "goal",
+      "text": "您對這筆投資的主要期望是？",
+      "options": [
+        {
+          "id": "a",
+          "label": "保住本金，有利息收入就好",
+          "score": 1
+        },
+        {
+          "id": "b",
+          "label": "報酬略優於中期存款利率",
+          "score": 2
+        },
+        {
+          "id": "c",
+          "label": "報酬優於長期存款利率，並能抵抗通膨",
+          "score": 3
+        },
+        {
+          "id": "d",
+          "label": "報酬大幅超過通膨率",
+          "score": 4
+        },
+        {
+          "id": "e",
+          "label": "追求極高報酬",
+          "score": 5
+        }
+      ]
+    },
+    {
+      "id": "loss_tolerance",
+      "text": "一年內，您最多能接受這筆資金虧損多少？",
+      "options": [
+        {
+          "id": "a",
+          "label": "完全不能接受虧損",
+          "score": 1
+        },
+        {
+          "id": "b",
+          "label": "最多 5%",
+          "score": 2
+        },
+        {
+          "id": "c",
+          "label": "最多 15%",
+          "score": 3
+        },
+        {
+          "id": "d",
+          "label": "最多 30%",
+          "score": 4
+        },
+        {
+          "id": "e",
+          "label": "超過 30% 也能接受",
+          "score": 5
+        }
+      ]
+    },
+    {
+      "id": "drop_reaction",
+      "text": "如果投資在短期內下跌 20%，您最可能怎麼做？",
+      "options": [
+        {
+          "id": "a",
+          "label": "全部賣出",
+          "score": 1
+        },
+        {
+          "id": "b",
+          "label": "賣出大部分",
+          "score": 2
+        },
+        {
+          "id": "c",
+          "label": "賣出一小部分",
+          "score": 3
+        },
+        {
+          "id": "d",
+          "label": "不動作，繼續持有",
+          "score": 4
+        },
+        {
+          "id": "e",
+          "label": "加碼買進",
+          "score": 5
+        }
+      ]
+    }
+  ],
+  "risk_levels": [
+    {
+      "id": "conservative",
+      "name": "保守型",
+      "min_score": 7,
+      "max_score": 10,
+      "description": "代表您不願意接受任何投資風險, 您適合的金融產品偏向報酬來自利息收入的產品，縱使利率水準未必跟得上通貨膨脹的幅度。"
+    },
+    {
+      "id": "stable",
+      "name": "安穩型",
+      "min_score": 11,
+      "max_score": 15,
+      "description": "代表您可以接受低投資風險,希望預期報酬率可以優於中期存款利率,以期投資本金不因通貨膨脹而貶值。"
+    },
+    {
+      "id": "moderate",
+      "name": "穩健型",
+      "min_score": 16,
+      "max_score": 22,
+      "description": "代表您可以接受中等的投資風險,希望預期報酬率可以優於長期存款利率;以期投資本金不因通貨膨脹而貶值,您可以接受高一點程度的波動。"
+    },
+    {
+      "id": "growth",
+      "name": "成長型",
+      "min_score": 23,
+      "max_score": 30,
+      "description": "代表您可以接受高度的投資風險,短、中及長期的波動性均高,希望預期報酬率可以大幅超過通貨膨脹率且適合具波動性的投資品;了解風險及報酬是相對應的，您適合投資的產品是具高報酬且高風險的。"
+    },
+    {
+      "id": "aggressive",
+      "name": "積極型",
+      "min_score": 31,
+      "max_score": 35,
+      "description": "代表您可以接受非常高度的投資風險,短、中及長期的波動性均高,也希望預期報酬極度豐厚,您適合波動性極大的投資產品;預期波動性極高，你可以接受極大的資本損失。"
+    }
+  ],
+  "allocations": [
+    {
+      "level_id": "conservative",
+      "ranges": [
+        {
+          "asset": "現金與定存",
+          "min_percent": 60,
+          "max_percent": 80
+        },
+        {
+          "asset": "投資等級債券",
+          "min_percent": 20,
+          "max_percent": 40
+        },
+        {
+          "asset": "股票與股票型基金",
+          "min_percent": 0,
+          "max_percent": 0
+        }
+      ]
+    },
+    {
+      "level_id": "stable",
+      "ranges": [
+        {
+          "asset": "現金與定存",
+          "min_percent": 30,
+          "max_percent": 50
+        },
+        {
+          "asset": "投資等級債券",
+          "min_percent": 35,
+          "max_percent": 55
+        },
+        {
+          "asset": "股票與股票型基金",
+          "min_percent": 10,
+          "max_percent": 20
+        }
+      ]
+    },
+    {
+      "level_id": "moderate",
+      "ranges": [
+        {
+          "asset": "現金與定存",
+          "min_percent": 10,
+          "max_percent": 20
+        },
+        {
+          "asset": "投資等級債券",
+          "min_percent": 35,
+          "max_percent": 50
+        },
+        {
+          "asset": "股票與股票型基金",
+          "min_percent": 35,
+          "max_percent": 50
+        }
+      ]
+    },
+    {
+      "level_id": "growth",
+      "ranges": [
+        {
+          "asset": "現金與定存",
+          "min_percent": 5,
+          "max_percent": 10
+        },
+        {
+          "asset": "投資等級債券",
+          "min_percent": 15,
+          "max_percent": 35
+        },
+        {
+          "asset": "股票與股票型基金",
+          "min_percent": 60,
+          "max_percent": 75
+        }
+      ]
+    },
+    {
+      "level_id": "aggressive",
+      "ranges": [
+        {
+          "asset": "現金與定存",
+          "min_percent": 5,
+          "max_percent": 10
+        },
+        {
+          "asset": "投資等級債券",
+          "min_percent": 0,
+          "max_percent": 15
+        },
+        {
+          "asset": "股票與股票型基金",
+          "min_percent": 80,
+          "max_percent": 95
+        }
+      ]
+    }
+  ],
+  "cap_rules": [
+    {
+      "question_id": "loss_tolerance",
+      "option_id": "a",
+      "max_level_id": "conservative"
+    },
+    {
+      "question_id": "drop_reaction",
+      "option_id": "a",
+      "max_level_id": "stable"
+    },
+    {
+      "question_id": "horizon",
+      "option_id": "a",
+      "max_level_id": "conservative"
+    }
+  ],
+  "notes": [
+    {
+      "question_id": "experience",
+      "option_id": "a",
+      "text": "您還沒有投資經驗，建議先了解各類資產的特性，再從小額開始。"
+    },
+    {
+      "question_id": "horizon",
+      "option_id": "a",
+      "text": "這筆資金一年內就要動用，系統已依這個期限將風險等級限制在「保守型」，不配置股票；但債券仍可能虧損，確定要用到的金額應優先放在現金與定存。"
+    },
+    {
+      "question_id": "asset_share",
+      "option_id": "a",
+      "text": "這筆資金占您可動用資產的八成以上，請先保留足夠的緊急預備金。"
+    },
+    {
+      "question_id": "loss_tolerance",
+      "option_id": "a",
+      "text": "您表示完全不能接受虧損，系統已依這個底線將風險等級限制在「保守型」，不配置股票；但債券仍可能虧損，配置前請先確認能否接受。"
+    }
+  ],
+  "disclaimer": "本工具為教學與作品集用途的示意工具，不構成投資建議，也不保證任何報酬。投資有風險，做決定前請自行評估或諮詢合格的專業人員。",
+  "max_amount": 1000000000000
+}
