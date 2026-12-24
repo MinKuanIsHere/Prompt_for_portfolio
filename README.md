@@ -125,7 +125,7 @@ The API key may only be kept in the backend. Do not put it in `static/` or `inde
 ```sh
 pytest
 ```
-This includes the exhaustive comparison described in the next section and takes about half a minute. If Node.js is not installed, the JS engine comparison is reported as skipped.
+This includes the exhaustive comparison described in the next section and took about 50 seconds when measured; the time depends on your machine. If Node.js is not installed, the JS engine comparison is reported as skipped.
 
 ### Checking that JS and Python agree
 The rules are implemented twice: in Python (`app/`) and in JS (`static/engine.js`). Python is authoritative: the question bank and rule data are exported from it, and an exhaustive comparison confirms that the logic matches.
@@ -146,7 +146,7 @@ If you changed logic and not just data, update `static/engine.js` as well. Befor
 
 How the comparison works (`tools/export_expected.py` and `tools/verify_engine.mjs` must do the same):
 
-- **Order**: questions and options follow the order of the question bank, with the last question changing fastest, for a total of 5⁷ = 78,125 combinations. Each combination is calculated first with no amount and then with an amount of 1,234,567, for a total of 156,250 records.
+- **Order**: questions and options follow the order of the question bank, with the last question changing fastest, for a total of 5⁷ = 78,125 combinations. Each combination is calculated first with no amount and then with an amount of 1,234,567, in each of the 2 languages: 78,125 combinations × 2 amounts × 2 languages = 312,500 records (156,250 per language).
 - **Contents of each record**: `{"answers", "amount", "result"}`, where `result` is the complete response of `POST /api/assess`.
 - **Serialization**: JSON with keys in alphabetical order, no whitespace, non-ASCII characters not escaped, UTF-8, and a newline at the end of each record.
 - **Digest**: records are fed into SHA-256 in order. Besides the overall digest, there are digests grouped by `risk_level` and by which override conditions were triggered, so a mismatch shows which part is affected.

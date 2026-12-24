@@ -125,7 +125,7 @@ API key 只能放在後端。不要寫進 `static/` 或 `index.html`，那裡的
 ```sh
 pytest
 ```
-包含下一節的窮舉比對，約需半分鐘。沒有安裝 Node.js 時，JS 引擎的比對會標示為 skipped。
+包含下一節的窮舉比對，實測約 50 秒，依機器而定。沒有安裝 Node.js 時，JS 引擎的比對會標示為 skipped。
 
 ### JS 與 Python 的一致性比對
 規則有兩份實作：Python（`app/`）與 JS（`static/engine.js`）。以 Python 為準：題庫與規則資料由它匯出，邏輯則以窮舉比對確認一致。
@@ -146,7 +146,7 @@ node tools/verify_engine.mjs      # 確認 JS 仍與 Python 一致
 
 比對方式（`tools/export_expected.py` 與 `tools/verify_engine.mjs` 必須相同）：
 
-- **順序**：題目與選項都依題庫順序，最後一題變動最快，共 5⁷ = 78,125 組；每組依序計算「不填金額」與「1,234,567 元」，共 156,250 筆。
+- **順序**：題目與選項都依題庫順序，最後一題變動最快，共 5⁷ = 78,125 組；每組依序計算「不填金額」與「1,234,567 元」，兩種語言各算一次：78,125 組作答 × 2 種金額 × 2 種語言 = 312,500 筆（每種語言 156,250 筆）。
 - **每筆內容**：`{"answers", "amount", "result"}`，`result` 是 `POST /api/assess` 的完整回傳。
 - **序列化**：JSON 的 key 依字母排序、無空白、不跳脫非 ASCII 字元、UTF-8，每筆以換行字元結尾。
 - **digest**：依序餵進 SHA-256。除了總體，還依 `risk_level` 與「觸發了哪些否決條件」分組，不符時可以看出是哪一塊。
