@@ -4,6 +4,17 @@ Using Large Language Model, MASK Language Model, BERT, FLAN-T5.
 ## Application
 Suppose the user enters "I am a 70-year-old man with a sum of 1 million, how should I invest?", and I have a prompt system for investment suggestions, which will adjust it to the best value based on the user's input. Prompt suitable for chatgpt, so that chatgpt can generate appropriate replies.
 
+## 執行舊版 demo 前的設定
+> **注意：舊版 demo（`main.py`、`prompt.py` 與兩個 notebook）目前已無法運作。** 它使用的 Hugging Face endpoint `api-inference.huggingface.co` 已失效，因此即使正確設定下方的環境變數，仍然無法取得結果，並不是你設定錯誤。
+
+舊版程式從環境變數 `HUGGINGFACE_API_TOKEN` 讀取 Hugging Face token，沒有設定時會直接顯示錯誤訊息並停止。程式不會自動載入 `.env`，需要自行匯入（bash）：
+
+```sh
+cp env.example .env      # 在 .env 填入自己的 token；.env 已被 .gitignore 排除，請勿 commit
+set -a; source .env; set +a
+python main.py           # notebook 請從同一個 shell 啟動 Jupyter
+```
+
 ## The used two LLMs description of paper
 1. Jacob Devlin, Ming-Wei Chang, Kenton Lee, Kristina Toutanova. (2018). Bert: Pre-training of deep bidirectional transformers for language understanding. arXiv preprint arXiv:1810.04805. https://doi.org/10.48550/arXiv.1810.04805
    

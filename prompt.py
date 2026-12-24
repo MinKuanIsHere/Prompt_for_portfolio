@@ -1,3 +1,4 @@
+import os
 import requests
 import numpy as np
 
@@ -56,7 +57,7 @@ def risk_text(text, name):
 	score = [item['score'] for item in output]
 	flag = np.argmax(score)
 	return sequence[flag][0].upper() + sequence[flag][1:]
-	
+
 #zero shot for reward(return) lavel
 def reward_text(text, name):
 	text = text + "I am an investor who likes [MASK] returns."
@@ -84,7 +85,7 @@ def age_text(text, name):
 	return sequence[flag][0].upper() + sequence[flag][1:]
 
 
-#fill the [MASK] for how many year investoring experiencement. 
+#fill the [MASK] for how many year investoring experiencement.
 def experience_text(text, name):
 	text =  text + "I have [MASK] years of investment experience."
 	API_URL = f"https://api-inference.huggingface.co/models/{name}"
@@ -127,7 +128,9 @@ def single_generate(inputs, text_generate_model_name):
 	return begin_text + ' '  + inputs + ' '  + inputs_generate + ' '  + end_text
 
 #init parameters
-API_KEY = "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" # using hugging face api 
+API_KEY = os.environ.get("HUGGINGFACE_API_TOKEN", "").strip() # using hugging face api
+if not API_KEY:
+	raise RuntimeError("找不到 Hugging Face token：請先設定環境變數 HUGGINGFACE_API_TOKEN 再執行，設定方式可參考專案根目錄的 env.example。")
 begin_text = "Based on the provided investor profile, create a well-structured portfolio recommendation from the New York Stock Exchange." #begin prompt text
 end_text = "Additionally, provide potential values for Sharpe ratio, maximum drawdown, return, and associated risks with the recommended portfolio. Your analysis should be detailed and aligned with the investor's circumstances and goals, considering their risk tolerance, investment experience, and returns. Please ensure that the portfolio recommendations are tailored to meet the investor's specific requirements and provide a clear rationale for each recommendation." #final prompt text
 text_generate_model_name = "flan-t5-xxl" #["flan-t5-xxl", "Chinese-Llama-2-7b"] # generate text model
