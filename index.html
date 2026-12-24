@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Investment Risk Profile Assessment</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="static/style.css">
+  <!-- 由 tools/export_data.py 產生，不要手改 -->
+  <script id="boot" type="application/json">
+{
+  "default": "en",
+  "languages": {
+    "en": "English",
+    "zh-TW": "繁體中文"
+  },
+  "texts": {
+    "en": {
+      "title": "Investment Risk Profile Assessment",
+      "tagline": "An illustrative tool built for educational purposes and as a software portfolio project. It is not investment advice and does not guarantee any returns.",
+      "noscript": "This page requires JavaScript.",
+      "language": "Language",
+      "log": "Conversation",
+      "dock": "Your answer",
+      "assistant": "Assistant: ",
+      "load_failed": "Loading failed",
+      "retry": "Try again",
+      "data_unreachable": "The questionnaire data could not be loaded. Please check your network connection and try again.",
+      "backend_unreachable": "Could not connect to the server. Please make sure it is running and try again.",
+      "server_error": "The server reported an error ({status}). Please try again later."
+    },
+    "zh-TW": {
+      "title": "投資風險屬性評估",
+      "tagline": "教學與作品集用途的示意工具，不構成投資建議，不保證任何報酬。",
+      "noscript": "本頁需要啟用 JavaScript 才能使用。",
+      "language": "語言",
+      "log": "對話內容",
+      "dock": "回答區",
+      "assistant": "助理：",
+      "load_failed": "載入失敗",
+      "retry": "再試一次",
+      "data_unreachable": "無法載入問卷資料，請檢查網路連線後再試一次。",
+      "backend_unreachable": "無法連線到伺服器，請確認伺服器已啟動後再試一次。",
+      "server_error": "伺服器發生錯誤（{status}），請稍後再試。"
+    }
+  }
+}
+  </script>
+  <script src="static/app.js" type="module"></script>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 data-text="title">Investment Risk Profile Assessment</h1>
+      <p data-text="tagline">An illustrative tool built for educational purposes and as a software portfolio project. It is not investment advice and does not guarantee any returns.</p>
+      <noscript>This page requires JavaScript. <span lang="zh-TW">本頁需要啟用 JavaScript 才能使用。</span></noscript>
+    </div>
+    <div id="languages" role="group" data-label="language"></div>
+  </header>
+
+  <main>
+    <div id="log" role="log" aria-live="polite" data-label="log" tabindex="0"></div>
+
+    <section id="dock" data-label="dock" tabindex="-1">
+      <div id="disclaimer" aria-live="polite"></div>
+      <div id="options" role="group"></div>
+      <div id="controls" hidden>
+        <button id="back" type="button" data-text="back"></button>
+        <button id="restart" type="button" data-text="restart"></button>
+      </div>
+    </section>
+  </main>
+
+  <template id="result">
+    <section class="card" data-label="allocation">
+      <h3 data-text="allocation"></h3>
+      <p data-text="illustrative"></p>
+      <table>
+        <thead>
+          <tr><th scope="col" data-text="asset"></th><th scope="col" data-text="share"></th><th scope="col" class="amount" data-text="amount"></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </template>
+</body>
+</html>
