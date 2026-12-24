@@ -6,23 +6,32 @@
 
 不需要安裝任何東西：打開連結就能填寫風險問卷。這是純靜態頁面，所有計算都在你的瀏覽器裡完成。
 
-Using Large Language Model, MASK Language Model, BERT, FLAN-T5.
+## 專案的演進
+**最初構想（2023）。** 第一版是 tkinter 桌面程式。它接收使用者的一句話，例如「I have $1 million.」，再用兩個語言模型擴寫成投資人輪廓：BERT 填入固定句子裡的 `[MASK]`，例如「My age is [MASK] years old.」；FLAN-T5 則生成一段輪廓描述。結果是一段可以貼給 ChatGPT 的 prompt。這個版本已從主線移除，仍可在 git 歷史中查看；最後一個包含它的 commit 是 [`c1ec320`](https://github.com/MinKuanIsHere/Prompt_for_portfolio/tree/c1ec320d02fe29424c07a6a6ec9b178425a61339)。
 
-## Application
-Suppose the user enters "I am a 70-year-old man with a sum of 1 million, how should I invest?", and I have a prompt system for investment suggestions, which will adjust it to the best value based on the user's input. Prompt suitable for chatgpt, so that chatgpt can generate appropriate replies.
+**為什麼改變。** 那個設計讓模型猜測使用者的年齡、投資經驗、投資金額等資訊，再把猜測當成使用者的事實寫進 prompt。該 commit 的 `huggingface.ipynb` 就保存了一個例子：使用者輸入「I have $1 million.」（100 萬），BERT 緊接著填出的句子卻是「I have $ 100 thousand to invest.」（10 萬），只有使用者所說金額的十分之一。模型產生的是讀起來合理的文字，無從得知使用者沒有提供的事實。根據這種 prompt 得到的建議，前提可能是使用者沒說過的，甚至與使用者說過的互相矛盾。改寫 prompt 的措辭解決不了這個問題，所以放棄了這個方向。
 
-舊版的 tkinter demo 已從主線移除，仍可在 git 歷史中查看；最後一個包含它的 commit 是 [`c1ec320`](https://github.com/MinKuanIsHere/Prompt_for_portfolio/tree/c1ec320d02fe29424c07a6a6ec9b178425a61339)。
+**現在的做法。** 這些資訊改由使用者透過問卷明確回答，再由規則引擎計分與分級。同樣的回答一定得到同樣的結果，規則也可以測試。另有三條否決條件：當使用者的回答牴觸其總分時，把風險等級往下封頂，並向使用者說明原因。可重現不等於經過驗證：題目配分與資產配置比例仍是示意值，見下方的「示意值說明」。
 
-## The used two LLMs description of paper
+**LLM 的位置。** `app/advice.py` 的 `polish()` 保留為串接 LLM 潤飾建議文字的接口，預設不啟用，目前原樣回傳文字。線上 demo 是只用規則的靜態頁面。要接 LLM 的人需自行 clone repo、實作呼叫、設定環境變數，並在自己的電腦上執行，見下方的「在本機使用 LLM」。
+
+### 最初構想的參考資料
+以下論文與模型是 2023 年最初構想的參考資料，保留作為紀錄。**現在的程式沒有使用這兩個模型**，這兩篇論文也不是目前問卷、配分或風險等級的依據。
+
+論文：
+
 1. Jacob Devlin, Ming-Wei Chang, Kenton Lee, Kristina Toutanova. (2018). Bert: Pre-training of deep bidirectional transformers for language understanding. arXiv preprint arXiv:1810.04805. https://doi.org/10.48550/arXiv.1810.04805
    
 2. Hyung Won Chung, Le Hou, Shayne Longpre, Barret Zoph, Yi Tay, William Fedus, Yunxuan Li, Xuezhi Wang, Mostafa Dehghani, Siddhartha Brahma, Albert Webson, Shixiang Shane Gu, Zhuyun Dai, Mirac Suzgun, Xinyun Chen, Aakanksha Chowdhery, Alex Castro-Ros, Marie Pellat, Kevin Robinson, Dasha Valter, Sharan Narang, Gaurav Mishra, Adams Yu, Vincent Zhao, Yanping Huang, Andrew Dai, Hongkun Yu, Slav Petrov, Ed H. Chi, Jeff Dean, Jacob Devlin, Adam Roberts, Denny Zhou, Quoc V. Le, Jason Wei. (2022). Scaling instruction-finetuned language models. arXiv preprint arXiv:2210.11416. https://doi.org/10.48550/arXiv.2210.11416
 
-## Used two LLMs from hugging face
+Hugging Face 上的模型：
+
 1. https://huggingface.co/bert-base-uncased
 2. https://huggingface.co/google/flan-t5-xxl
 
-## Often used to estimate investors’ risk-return levels
+## 風險屬性表
+**這張表（風險等級名稱、分數區間、各等級描述）為 AI 生成，不取自任何金融機構的問卷，僅供示意。**
+
 | 風險屬性	 | 風險水平 | 投資取向 |
 | -------- | -------- | -------- |
 | 保守型 | 7 - 10     | 代表您不願意接受任何投資風險, 您適合的金融產品偏向報酬來自利息收入的產品，縱使利率水準未必跟得上通貨膨脹的幅度。|
