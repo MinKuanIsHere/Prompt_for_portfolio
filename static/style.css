@@ -44,7 +44,7 @@ button:disabled { opacity: .6; cursor: default; }
 
 #message { margin-top: 1rem; color: #a32020; }
 #result { margin-top: 2rem; padding-top: 2rem; border-top: 3px solid var(--accent); outline: none; }
-#cap-notice { margin-top: 1rem; padding: .75rem 1rem; border: 1px solid #e0a030; border-radius: 4px; background: #fdf6e7; }
+#cap-notice { margin-top: 1rem; padding: .75rem 1rem; border: 1px solid #e0a030; border-radius: 4px; background: #fdf6e7; white-space: pre-line; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 th, td { padding: .5rem .5rem .5rem 0; border-bottom: 1px solid var(--line); text-align: left; }
 #advice { white-space: pre-line; }

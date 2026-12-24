@@ -1,7 +1,8 @@
 import pytest
 
 from app.advice import NOTES, build_advice, polish
-from app.allocation import allocate
+from app.allocation import STOCKS, allocate
+from app.overrides import apply_caps
 from app.questionnaire import QUESTIONS
 from app.scoring import risk_level
 
@@ -33,11 +34,24 @@ def test_notes_refer_to_existing_options():
     assert NOTES.keys() <= valid
 
 
-def test_loss_note_says_the_level_is_already_limited():
-    note = NOTES["loss_tolerance", "a"]
-    assert "不要只看總分" not in note
-    assert "系統已依這個底線" in note
-    assert "「保守型」" in note
+@pytest.mark.parametrize("question_id", ["loss_tolerance", "horizon"])
+def test_notes_on_capped_answers_match_the_allocation_they_lead_to(question_id):
+    note = NOTES[question_id, "a"]
+    level = apply_caps(risk_level(31), {question_id: "a"}).level
+    stocks = next(r for r in allocate(level.id) if r.asset == STOCKS)
+    assert f"限制在「{level.name}」" in note
+    assert "不配置股票" in note
+    assert stocks.max_percent == 0
+    assert "債券仍可能虧損" in note
+
+
+def test_level_description_is_not_presented_as_the_users_own_view_after_a_cap():
+    conservative = risk_level(7)
+    allocation = allocate(conservative.id)
+    capped = build_advice(conservative, 31, allocation, {"horizon": "a"})
+    uncapped = build_advice(conservative, 7, allocation, {})
+    assert "通用說明，不一定符合您的每項回答：代表您不願意接受任何投資風險" in capped
+    assert "通用說明" not in uncapped
 
 
 def test_notes_appear_only_for_matching_answers():

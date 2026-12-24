@@ -66,7 +66,11 @@ def test_assess_uses_the_exact_amount_given():
     [
         (["loss_tolerance"], 31, "aggressive", "conservative", ["完全不能接受虧損"]),
         (["drop_reaction"], 31, "aggressive", "stable", ["全部賣出"]),
-        (["horizon"], 31, "aggressive", "stable", ["未滿 1 年"]),
+        (["horizon"], 31, "aggressive", "conservative", ["未滿 1 年"]),
+        (
+            ["drop_reaction", "horizon"],
+            27, "growth", "conservative", ["全部賣出", "未滿 1 年"],
+        ),
         (
             ["loss_tolerance", "drop_reaction"],
             27, "growth", "conservative", ["完全不能接受虧損", "全部賣出"],
@@ -76,7 +80,7 @@ def test_assess_uses_the_exact_amount_given():
             23, "growth", "conservative", ["完全不能接受虧損", "全部賣出", "未滿 1 年"],
         ),
     ],
-    ids=["loss", "drop", "horizon", "loss-drop", "all"],
+    ids=["loss", "drop", "horizon", "drop-horizon", "loss-drop", "all"],
 )
 def test_assess_capped(triggers, score, score_level, level_id, reasons):
     name, stocks = {
@@ -89,6 +93,9 @@ def test_assess_capped(triggers, score, score_level, level_id, reasons):
     assert body["risk_level"]["id"] == level_id
     assert [r["question_id"] for r in body["cap_reasons"]] == triggers
     assert [r["answer"] for r in body["cap_reasons"]] == reasons
+    caps = {"loss_tolerance": "保守型", "drop_reaction": "安穩型", "horizon": "保守型"}
+    assert [r["max_level"]["name"] for r in body["cap_reasons"]] == [caps[t] for t in triggers]
+    assert [r["decisive"] for r in body["cap_reasons"]] == [caps[t] == name for t in triggers]
     assert all(answer in body["cap_notice"] for answer in reasons)
     assert percentages(body) == expected_percentages(level_id)
     assert f"調整為「{name}」" in body["advice"]

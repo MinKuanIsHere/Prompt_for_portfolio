@@ -23,7 +23,7 @@ def test_rules_refer_to_existing_options_and_levels():
     [
         (LOSS, "完全不能接受虧損", "conservative"),
         (DROP, "全部賣出", "stable"),
-        (HORIZON, "未滿 1 年", "stable"),
+        (HORIZON, "未滿 1 年", "conservative"),
     ],
     ids=["loss", "drop", "horizon"],
 )
@@ -33,12 +33,12 @@ def test_level_above_the_cap_is_lowered_to_it(score, trigger, answer, level_id):
     assert [r.answer for r in result.reasons] == [answer]
 
 
-# 11 與 15 分本來就是安穩型：只有 loss_tolerance 會再降級，但其他觸發的條件仍要列出。
+# 11 與 15 分本來就是安穩型：drop_reaction 單獨不會再降級，但仍要列出。
 @pytest.mark.parametrize("score", [11, 15, 16, 23, 27])
 @pytest.mark.parametrize(
     "triggers",
-    [LOSS | DROP, LOSS | HORIZON, LOSS | DROP | HORIZON],
-    ids=["loss-drop", "loss-horizon", "all"],
+    [LOSS | DROP, LOSS | HORIZON, DROP | HORIZON, LOSS | DROP | HORIZON],
+    ids=["loss-drop", "loss-horizon", "drop-horizon", "all"],
 )
 def test_lowest_cap_wins_and_every_trigger_is_listed(score, triggers):
     result = apply_caps(risk_level(score), NO_TRIGGER | triggers)
@@ -46,10 +46,18 @@ def test_lowest_cap_wins_and_every_trigger_is_listed(score, triggers):
     assert {r.question_id for r in result.reasons} == triggers.keys()
 
 
-def test_drop_and_horizon_together_cap_at_stable():
-    result = apply_caps(risk_level(27), NO_TRIGGER | DROP | HORIZON)
-    assert result.level.id == "stable"
-    assert {r.question_id for r in result.reasons} == {"drop_reaction", "horizon"}
+def test_each_reason_carries_its_own_cap_and_whether_it_decided_the_level():
+    result = apply_caps(risk_level(23), NO_TRIGGER | LOSS | DROP | HORIZON)
+    assert {r.question_id: (r.max_level.id, r.decisive) for r in result.reasons} == {
+        "loss_tolerance": ("conservative", True),
+        "drop_reaction": ("stable", False),
+        "horizon": ("conservative", True),
+    }
+
+
+def test_a_single_reason_is_decisive():
+    (reason,) = apply_caps(risk_level(31), NO_TRIGGER | DROP).reasons
+    assert (reason.max_level.id, reason.decisive) == ("stable", True)
 
 
 @pytest.mark.parametrize("option", ["b", "c", "d", "e"])
@@ -74,9 +82,11 @@ def test_option_a_on_other_questions_does_not_trigger():
         (7, LOSS | DROP | HORIZON),
         (9, LOSS | DROP | HORIZON),
         (10, LOSS | DROP | HORIZON),
+        (7, HORIZON),
+        (9, HORIZON),
         (9, DROP | HORIZON),
-        (11, DROP | HORIZON),
-        (15, DROP | HORIZON),
+        (11, DROP),
+        (15, DROP),
     ],
 )
 def test_cap_never_raises_or_reports_a_level_already_within_it(score, triggers):
@@ -103,6 +113,41 @@ def test_notice_states_score_both_levels_and_every_reason():
         "23 分", "成長型", "調整為「保守型」", "完全不能接受虧損", "全部賣出", "未滿 1 年",
     ):
         assert text in notice
+
+
+def _notice(score, triggers):
+    level = risk_level(score)
+    return cap_notice(score, level, apply_caps(level, NO_TRIGGER | triggers))
+
+
+def test_notice_for_one_reason():
+    assert _notice(31, HORIZON) == (
+        "您的總分是 31 分（積極型），但您在「這筆資金預計多久之後才會動用？」回答「未滿 1 年」，"
+        "這項回答的等級上限是「保守型」，因此我們將您的風險屬性調整為「保守型」。"
+    )
+
+
+def test_notice_shows_each_cap_and_which_answer_decided():
+    assert _notice(27, DROP | HORIZON) == (
+        "您的總分是 27 分（成長型），但您有 2 項回答各自設有等級上限：\n"
+        "・「如果投資在短期內下跌 20%，您最可能怎麼做？」回答「全部賣出」：最高「安穩型」\n"
+        "・「這筆資金預計多久之後才會動用？」回答「未滿 1 年」：最高「保守型」（採用）\n"
+        "上限不同時採用最低的一個。最低的上限來自「未滿 1 年」，"
+        "因此我們將您的風險屬性調整為「保守型」。"
+    )
+
+
+def test_notice_names_every_deciding_answer():
+    notice = _notice(23, LOSS | DROP | HORIZON)
+    assert "最低的上限來自「完全不能接受虧損」與「未滿 1 年」，" in notice
+    assert notice.count("（採用）") == 2
+
+
+def test_notice_does_not_compare_caps_that_are_equal():
+    notice = _notice(27, LOSS | HORIZON)
+    assert notice.endswith("這些回答的上限都是「保守型」，因此我們將您的風險屬性調整為「保守型」。")
+    assert notice.count("最高「保守型」") == 2
+    assert "採用" not in notice
 
 
 def test_no_notice_without_a_cap():
