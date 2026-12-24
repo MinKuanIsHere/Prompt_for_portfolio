@@ -46,6 +46,22 @@ Suppose the user enters "I am a 70-year-old man with a sum of 1 million, how sho
 
 ![資產配置區間表格與換算金額、示意值提示、建議文字與免責聲明](assets/screenshots/zh-TW/03-allocation.png)
 
+### 語言
+網頁預設以英文開啟。用頁面上方的按鈕可以切換成繁體中文，也可以切回英文（English）；已經作答的內容會保留。
+
+- **記住選擇**：用按鈕選的語言會存在瀏覽器的 localStorage，下次造訪時沿用。不會參考瀏覽器本身的語言設定。
+- **直接連結**：在網址加上 `?lang=en` 或 `?lang=zh-TW`，就會以該語言開啟。網址參數優先於已記住的選擇。無法辨識的值會退回英文。
+- **API**：`GET /api/questionnaire` 與 `POST /api/assess` 也支援查詢參數 `lang`，例如 `/api/questionnaire?lang=zh-TW`。預設是英文。語言只影響文字，不影響分數、等級與金額。
+
+兩種語言的所有文案都在 `app/texts/` 維護（`en.py` 與 `zh_tw.py`）。`static/data.json` 與 `index.html` 裡的 `boot` 區塊由它產生，不要手改。修改文案後執行：
+
+```sh
+python -m tools.export_data       # 重新產生 static/data.json 與 index.html 的 boot 區塊
+python -m tools.export_expected   # 重新產生 tests/engine_expected.json
+pytest                            # 檢查有沒有漏翻，以及 JS 是否仍與 Python 一致
+```
+兩版 README 的風險屬性表、免責聲明與否決條件都引用了這些文案，改到時要一併更新，不一致時 `pytest` 會失敗。
+
 ### 靜態版：本機預覽
 只需要 Python 內建的靜態伺服器，不必安裝套件。瀏覽器不允許從 `file://` 載入 JS 模組，所以不能直接點開 `index.html`：
 

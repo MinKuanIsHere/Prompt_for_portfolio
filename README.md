@@ -46,6 +46,22 @@ After the questionnaire is completed, a rule engine calculates a risk score and 
 
 ![The table of asset allocation ranges with converted amounts, the notice that the values are illustrative, the advice and the disclaimer](assets/screenshots/en/03-allocation.png)
 
+### Languages
+The page opens in English by default. Use the buttons at the top of the page to switch to Traditional Chinese (繁體中文) or back; the answers already given are kept.
+
+- **Remembered choice**: the language chosen with the buttons is saved in the browser's localStorage and used on the next visit. The browser's own language setting is not used.
+- **Direct links**: add `?lang=en` or `?lang=zh-TW` to the URL to open the page in that language. The URL parameter takes priority over the remembered choice. An unrecognized value falls back to English.
+- **API**: `GET /api/questionnaire` and `POST /api/assess` also accept the `lang` query parameter, for example `/api/questionnaire?lang=zh-TW`. The default is English. The language only affects the text, not the scores, levels or amounts.
+
+All text in both languages is maintained in `app/texts/` (`en.py` and `zh_tw.py`). `static/data.json` and the `boot` block in `index.html` are generated from it; do not edit them by hand. After changing any text, run:
+
+```sh
+python -m tools.export_data       # regenerate static/data.json and the boot block in index.html
+python -m tools.export_expected   # regenerate tests/engine_expected.json
+pytest                            # check for missing translations and that JS still matches Python
+```
+The risk profile table, the disclaimer and the override conditions in both READMEs quote this text, so update them as well if you change it. `pytest` fails if they differ.
+
 ### Static version: local preview
 You only need Python's built-in static file server; no packages have to be installed. Browsers do not allow JS modules to be loaded from `file://`, so you cannot open `index.html` directly:
 
