@@ -4,7 +4,7 @@ import logging
 from collections.abc import Callable, Mapping, Sequence
 
 from app.allocation import AssetRange
-from app.scoring import RiskLevel
+from app.scoring import RiskLevel, risk_level
 
 logger = logging.getLogger(__name__)
 
@@ -53,8 +53,13 @@ def _rule_based_text(
     allocation: Sequence[AssetRange],
     answers: Mapping[str, str],
 ) -> str:
+    score_level = risk_level(score)
+    if level == score_level:
+        result = f"屬於「{level.name}」"
+    else:
+        result = f"原屬「{score_level.name}」，依您的回答調整為「{level.name}」"
     paragraphs = [
-        f"您的總分是 {score} 分，屬於「{level.name}」。{level.description}",
+        f"您的總分是 {score} 分，{result}。{level.description}",
         "可以參考的配置方向：" + "；".join(_describe(r) for r in allocation) + "。",
     ]
     paragraphs += [note for key, note in NOTES.items() if answers.get(key[0]) == key[1]]

@@ -2,11 +2,28 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.advice import DISCLAIMER
+from app.allocation import allocate
 from app.main import app
 from app.questionnaire import QUESTIONS
 
 client = TestClient(app)
 ALL_A = {q.id: "a" for q in QUESTIONS}
+ALL_B = {q.id: "b" for q in QUESTIONS}
+ALL_E = {q.id: "e" for q in QUESTIONS}
+
+
+def assess(answers):
+    response = client.post("/api/assess", json={"answers": answers})
+    assert response.status_code == 200
+    return response.json()
+
+
+def percentages(body):
+    return [(r["asset"], r["min_percent"], r["max_percent"]) for r in body["allocation"]]
+
+
+def expected_percentages(level_id):
+    return [(r.asset, r.min_percent, r.max_percent) for r in allocate(level_id)]
 
 
 def test_index_and_static_files():
@@ -42,6 +59,57 @@ def test_assess_uses_the_exact_amount_given():
     body = client.post("/api/assess", json={"answers": ALL_A, "amount": 1_000_000}).json()
     assert body["allocation"][0]["min_amount"] == 600_000
     assert "600,000–800,000 元" in body["advice"]
+
+
+@pytest.mark.parametrize(
+    "triggers, score, score_level, reasons",
+    [
+        (["loss_tolerance"], 31, "aggressive", ["完全不能接受虧損"]),
+        (["drop_reaction"], 31, "aggressive", ["全部賣出"]),
+        (["loss_tolerance", "drop_reaction"], 27, "growth", ["完全不能接受虧損", "全部賣出"]),
+    ],
+    ids=["loss", "drop", "both"],
+)
+def test_assess_capped(triggers, score, score_level, reasons):
+    body = assess(ALL_E | dict.fromkeys(triggers, "a"))
+    assert body["score"] == score
+    assert body["score_level"]["id"] == score_level
+    assert body["risk_level"]["id"] == "stable"
+    assert [r["question_id"] for r in body["cap_reasons"]] == triggers
+    assert [r["answer"] for r in body["cap_reasons"]] == reasons
+    assert all(answer in body["cap_notice"] for answer in reasons)
+    assert percentages(body) == expected_percentages("stable")
+    assert "調整為「安穩型」" in body["advice"]
+    assert "股票與股票型基金 10%–20%" in body["advice"]
+
+
+@pytest.mark.parametrize(
+    "answers, score, level_id",
+    [
+        (ALL_E, 35, "aggressive"),
+        (ALL_E | {"loss_tolerance": "b", "drop_reaction": "b"}, 29, "growth"),
+        (ALL_E | {"age": "a"}, 31, "aggressive"),
+        (ALL_A, 7, "conservative"),
+        (ALL_A | {"age": "c"}, 9, "conservative"),
+        (ALL_B | {"loss_tolerance": "a", "age": "d"}, 15, "stable"),
+    ],
+    ids=["high", "high-b", "high-other-a", "low-7", "low-9", "already-stable"],
+)
+def test_assess_not_capped(answers, score, level_id):
+    body = assess(answers)
+    assert body["score"] == score
+    assert body["risk_level"]["id"] == level_id
+    assert body["score_level"] == body["risk_level"]
+    assert body["cap_reasons"] == []
+    assert body["cap_notice"] is None
+    assert percentages(body) == expected_percentages(level_id)
+    assert "調整為" not in body["advice"]
+
+
+def test_result_page_labels_numbers_as_illustrative():
+    result = client.get("/").text.split('id="result"')[1]
+    allocation = result.split("<h3>資產配置區間</h3>")[1].split("<table>")[0]
+    assert "題目配分與資產配置比例皆為示意值" in allocation
 
 
 @pytest.mark.parametrize(

@@ -41,10 +41,20 @@ const range = (min, max, unit = "") =>
     ? `${min.toLocaleString()}${unit}`
     : `${min.toLocaleString()}${unit}–${max.toLocaleString()}${unit}`;
 
-function renderResult({ score, risk_level: level, allocation, advice, disclaimer }) {
+function renderResult({
+  score,
+  score_level: scoreLevel,
+  risk_level: level,
+  cap_notice: capNotice,
+  allocation,
+  advice,
+  disclaimer,
+}) {
   const hasAmount = allocation.some((item) => item.min_amount !== null);
   $("level").textContent = level.name;
-  $("score").textContent = `總分 ${score} 分（${level.name}為 ${level.min_score}–${level.max_score} 分）`;
+  $("score").textContent = `總分 ${score} 分（${scoreLevel.name}為 ${scoreLevel.min_score}–${scoreLevel.max_score} 分）`;
+  $("cap-notice").textContent = capNotice ?? "";
+  $("cap-notice").hidden = !capNotice;
   $("amount-heading").hidden = !hasAmount;
   $("allocation").replaceChildren(
     ...allocation.map((item) => {

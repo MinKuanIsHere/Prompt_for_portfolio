@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from app.advice import DISCLAIMER, build_advice
 from app.allocation import allocate
 from app.models import AssessRequest, AssessResponse, QuestionnaireOut
+from app.overrides import apply_caps, cap_notice
 from app.questionnaire import QUESTIONS
 from app.scoring import InvalidAnswersError, risk_level, total_score
 
@@ -49,14 +50,18 @@ def questionnaire() -> QuestionnaireOut:
 @app.post("/api/assess")
 def assess(request: AssessRequest) -> AssessResponse:
     score = total_score(request.answers)
-    level = risk_level(score)
-    allocation = allocate(level.id, request.amount)
+    score_level = risk_level(score)
+    capped = apply_caps(score_level, request.answers)
+    allocation = allocate(capped.level.id, request.amount)
     return AssessResponse.model_validate(
         {
             "score": score,
-            "risk_level": asdict(level),
+            "score_level": asdict(score_level),
+            "risk_level": asdict(capped.level),
+            "cap_reasons": [asdict(r) for r in capped.reasons],
+            "cap_notice": cap_notice(score, score_level, capped),
             "allocation": [asdict(r) for r in allocation],
-            "advice": build_advice(level, score, allocation, request.answers),
+            "advice": build_advice(capped.level, score, allocation, request.answers),
             "disclaimer": DISCLAIMER,
         }
     )
