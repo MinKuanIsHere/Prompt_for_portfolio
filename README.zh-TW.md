@@ -11,16 +11,7 @@ Using Large Language Model, MASK Language Model, BERT, FLAN-T5.
 ## Application
 Suppose the user enters "I am a 70-year-old man with a sum of 1 million, how should I invest?", and I have a prompt system for investment suggestions, which will adjust it to the best value based on the user's input. Prompt suitable for chatgpt, so that chatgpt can generate appropriate replies.
 
-## 執行舊版 demo 前的設定
-> **注意：舊版 demo（`main.py`、`prompt.py` 與兩個 notebook）目前已無法運作。** 它使用的 Hugging Face endpoint `api-inference.huggingface.co` 已失效，因此即使正確設定下方的環境變數，仍然無法取得結果，並不是你設定錯誤。
-
-舊版程式從環境變數 `HUGGINGFACE_API_TOKEN` 讀取 Hugging Face token，沒有設定時會直接顯示錯誤訊息並停止。程式不會自動載入 `.env`，需要自行匯入（bash）：
-
-```sh
-cp env.example .env      # 在 .env 填入自己的 token；.env 已被 .gitignore 排除，請勿 commit
-set -a; source .env; set +a
-python main.py           # notebook 請從同一個 shell 啟動 Jupyter
-```
+舊版的 tkinter demo 已從主線移除，仍可在 git 歷史中查看；最後一個包含它的 commit 是 [`c1ec320`](https://github.com/MinKuanIsHere/Prompt_for_portfolio/tree/c1ec320d02fe29424c07a6a6ec9b178425a61339)。
 
 ## The used two LLMs description of paper
 1. Jacob Devlin, Ming-Wei Chang, Kenton Lee, Kristina Toutanova. (2018). Bert: Pre-training of deep bidirectional transformers for language understanding. arXiv preprint arXiv:1810.04805. https://doi.org/10.48550/arXiv.1810.04805
@@ -193,7 +184,6 @@ tools/               匯出資料、產生預期結果、比對 JS 與 Python
 tests/               pytest 測試；engine_expected.json 由 tools/export_expected.py 產生
 env.example          環境變數範例（Milestone 1 不需要設定）
 ```
-舊版 tkinter demo 仍保留在 `main.py` / `prompt.py`，僅供參考。
 
 ### API
 | Endpoint | 說明 |
@@ -240,3 +230,5 @@ env.example          環境變數範例（Milestone 1 不需要設定）
 1. **題目與配分**（`app/questionnaire.py`）：總分 7–35 分恰好等於 7 題、每題 1–5 分，因此設計了年齡、投資經驗、動用時間、資金占比、期望報酬、虧損承受度、下跌反應共 7 題。題目文字、選項切點與配分會直接影響使用者落在哪個等級。
 2. **資產配置比例**（`app/allocation.py`）：依各等級的描述擬定。
 
+## 授權
+本專案以 MIT License 授權，全文請見 [LICENSE](LICENSE)。
