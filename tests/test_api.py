@@ -62,38 +62,52 @@ def test_assess_uses_the_exact_amount_given():
 
 
 @pytest.mark.parametrize(
-    "triggers, score, score_level, reasons",
+    "triggers, score, score_level, level_id, reasons",
     [
-        (["loss_tolerance"], 31, "aggressive", ["完全不能接受虧損"]),
-        (["drop_reaction"], 31, "aggressive", ["全部賣出"]),
-        (["loss_tolerance", "drop_reaction"], 27, "growth", ["完全不能接受虧損", "全部賣出"]),
+        (["loss_tolerance"], 31, "aggressive", "conservative", ["完全不能接受虧損"]),
+        (["drop_reaction"], 31, "aggressive", "stable", ["全部賣出"]),
+        (["horizon"], 31, "aggressive", "stable", ["未滿 1 年"]),
+        (
+            ["loss_tolerance", "drop_reaction"],
+            27, "growth", "conservative", ["完全不能接受虧損", "全部賣出"],
+        ),
+        (
+            ["loss_tolerance", "drop_reaction", "horizon"],
+            23, "growth", "conservative", ["完全不能接受虧損", "全部賣出", "未滿 1 年"],
+        ),
     ],
-    ids=["loss", "drop", "both"],
+    ids=["loss", "drop", "horizon", "loss-drop", "all"],
 )
-def test_assess_capped(triggers, score, score_level, reasons):
+def test_assess_capped(triggers, score, score_level, level_id, reasons):
+    name, stocks = {
+        "conservative": ("保守型", "股票與股票型基金不配置"),
+        "stable": ("安穩型", "股票與股票型基金 10%–20%"),
+    }[level_id]
     body = assess(ALL_E | dict.fromkeys(triggers, "a"))
     assert body["score"] == score
     assert body["score_level"]["id"] == score_level
-    assert body["risk_level"]["id"] == "stable"
+    assert body["risk_level"]["id"] == level_id
     assert [r["question_id"] for r in body["cap_reasons"]] == triggers
     assert [r["answer"] for r in body["cap_reasons"]] == reasons
     assert all(answer in body["cap_notice"] for answer in reasons)
-    assert percentages(body) == expected_percentages("stable")
-    assert "調整為「安穩型」" in body["advice"]
-    assert "股票與股票型基金 10%–20%" in body["advice"]
+    assert percentages(body) == expected_percentages(level_id)
+    assert f"調整為「{name}」" in body["advice"]
+    assert stocks in body["advice"]
 
 
 @pytest.mark.parametrize(
     "answers, score, level_id",
     [
         (ALL_E, 35, "aggressive"),
-        (ALL_E | {"loss_tolerance": "b", "drop_reaction": "b"}, 29, "growth"),
+        # 刻意的設計選擇：「最多 5%」虧損只影響評分，不是否決條件。
+        (ALL_E | {"loss_tolerance": "b"}, 32, "aggressive"),
+        (ALL_E | {"loss_tolerance": "b", "drop_reaction": "b", "horizon": "b"}, 26, "growth"),
         (ALL_E | {"age": "a"}, 31, "aggressive"),
         (ALL_A, 7, "conservative"),
         (ALL_A | {"age": "c"}, 9, "conservative"),
-        (ALL_B | {"loss_tolerance": "a", "age": "d"}, 15, "stable"),
+        (ALL_B | {"drop_reaction": "a", "age": "d"}, 15, "stable"),
     ],
-    ids=["high", "high-b", "high-other-a", "low-7", "low-9", "already-stable"],
+    ids=["high", "high-loss-b", "high-b", "high-other-a", "low-7", "low-9", "already-stable"],
 )
 def test_assess_not_capped(answers, score, level_id):
     body = assess(answers)

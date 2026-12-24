@@ -57,7 +57,7 @@ class AssessResponse(BaseModel):
     score: int
     score_level: RiskLevelOut = Field(description="只依總分算出的原始等級")
     risk_level: RiskLevelOut = Field(description="套用否決條件後實際採用的等級")
-    cap_reasons: list[CapReasonOut] = Field(description="造成降級的回答；未降級時為空陣列")
+    cap_reasons: list[CapReasonOut] = Field(description="降級時，所有觸發否決條件的回答；未降級時為空陣列")
     cap_notice: str | None = Field(description="可直接顯示的降級說明；未降級時為 null")
     allocation: list[AssetRangeOut]
     advice: str

@@ -16,10 +16,11 @@ class CapRule:
     max_level_id: str
 
 
-# 增減否決條件只需修改這裡。
+# 增減否決條件只需修改這裡。各條上限的理由，以及為什麼不含 loss_tolerance=b，見 README「否決條件」。
 CAP_RULES: tuple[CapRule, ...] = (
-    CapRule("loss_tolerance", "a", "stable"),
+    CapRule("loss_tolerance", "a", "conservative"),
     CapRule("drop_reaction", "a", "stable"),
+    CapRule("horizon", "a", "stable"),
 )
 
 
@@ -34,7 +35,7 @@ class CapReason:
 @dataclass(frozen=True)
 class CapResult:
     level: RiskLevel
-    reasons: tuple[CapReason, ...]  # 只列出真的使等級降低的條件；未降級時為空
+    reasons: tuple[CapReason, ...]  # 降級時列出所有觸發的條件；未降級時為空
 
 
 _LEVELS = {level.id: level for level in RISK_LEVELS}
@@ -44,17 +45,12 @@ _QUESTIONS = {question.id: question for question in QUESTIONS}
 def apply_caps(
     level: RiskLevel, answers: Mapping[str, str], rules: Sequence[CapRule] = CAP_RULES
 ) -> CapResult:
-    lowering = [
-        rule
-        for rule in rules
-        if answers.get(rule.question_id) == rule.option_id
-        and _LEVELS[rule.max_level_id].min_score < level.min_score
-    ]
-    caps = [_LEVELS[rule.max_level_id] for rule in lowering]
-    return CapResult(
-        level=min([level, *caps], key=lambda candidate: candidate.min_score),
-        reasons=tuple(_reason(rule) for rule in lowering),
-    )
+    triggered = [rule for rule in rules if answers.get(rule.question_id) == rule.option_id]
+    caps = [_LEVELS[rule.max_level_id] for rule in triggered]
+    capped = min([level, *caps], key=lambda candidate: candidate.min_score)
+    if capped == level:
+        return CapResult(level, ())
+    return CapResult(capped, tuple(_reason(rule) for rule in triggered))
 
 
 def cap_notice(score: int, score_level: RiskLevel, result: CapResult) -> str | None:

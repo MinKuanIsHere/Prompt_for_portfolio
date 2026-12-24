@@ -33,6 +33,13 @@ def test_notes_refer_to_existing_options():
     assert NOTES.keys() <= valid
 
 
+def test_loss_note_says_the_level_is_already_limited():
+    note = NOTES["loss_tolerance", "a"]
+    assert "不要只看總分" not in note
+    assert "系統已依這個底線" in note
+    assert "「保守型」" in note
+
+
 def test_notes_appear_only_for_matching_answers():
     note = NOTES["loss_tolerance", "a"]
     assert note in build_advice(LEVEL, 20, ALLOCATION, {"loss_tolerance": "a"})
