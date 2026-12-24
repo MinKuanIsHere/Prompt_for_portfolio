@@ -2,6 +2,10 @@
 
 [繁體中文](README.zh-TW.md)
 
+**Live demo: https://minkuanishere.github.io/Prompt_for_portfolio/** ([open in Traditional Chinese](https://minkuanishere.github.io/Prompt_for_portfolio/?lang=zh-TW))
+
+Nothing to install: open the link and fill in the risk questionnaire. It is a static page, and everything is calculated in your browser.
+
 Using Large Language Model, MASK Language Model, BERT, FLAN-T5.
 
 ## Application
@@ -96,7 +100,7 @@ python3 -m http.server 8001 --bind 127.0.0.1 --directory /tmp/pages
 Open http://127.0.0.1:8001/Prompt_for_portfolio/ .
 
 ### Static version: deploying to GitHub Pages
-This is not enabled yet. When it is needed, a repo administrator can do the following; there is no build step:
+This is enabled: the site is published from `main` and `/ (root)` at https://minkuanishere.github.io/Prompt_for_portfolio/ . To set it up again, for example in a fork, a repo administrator can do the following; there is no build step:
 
 1. Make sure `USE_BACKEND` in `static/api.js` is `false`.
 2. Push a version that has `index.html` in the root directory to the branch you want to publish.

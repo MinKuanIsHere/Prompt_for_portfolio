@@ -2,6 +2,10 @@
 
 [English](README.md)
 
+**線上 demo：https://minkuanishere.github.io/Prompt_for_portfolio/?lang=zh-TW** （[開啟英文版](https://minkuanishere.github.io/Prompt_for_portfolio/?lang=en)）
+
+不需要安裝任何東西：打開連結就能填寫風險問卷。這是純靜態頁面，所有計算都在你的瀏覽器裡完成。
+
 Using Large Language Model, MASK Language Model, BERT, FLAN-T5.
 
 ## Application
@@ -96,7 +100,7 @@ python3 -m http.server 8001 --bind 127.0.0.1 --directory /tmp/pages
 開啟 http://127.0.0.1:8001/Prompt_for_portfolio/ 。
 
 ### 靜態版：部署到 GitHub Pages
-目前尚未啟用。需要時由 repo 管理者操作，沒有建置步驟：
+目前已啟用，從 `main` 的 `/ (root)` 發佈，網址是 https://minkuanishere.github.io/Prompt_for_portfolio/ 。需要重新設定時（例如 fork 之後），由 repo 管理者依下列步驟操作，沒有建置步驟：
 
 1. 確認 `static/api.js` 的 `USE_BACKEND` 是 `false`。
 2. 把含有根目錄 `index.html` 的版本推送到要發佈的 branch。
