@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>投資風險屬性評估</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1>投資風險屬性評估</h1>
+    <p>回答以下問題，了解您的風險屬性與可參考的資產配置。</p>
+    <p class="muted">教學與作品集用途的示意工具，不構成投資建議，不保證任何報酬。</p>
+
+    <form id="form" hidden>
+      <div id="questions"></div>
+      <label for="amount">投資金額（元，選填）</label>
+      <input id="amount" type="number" min="1" max="1000000000000" step="1" inputmode="numeric" aria-describedby="amount-hint">
+      <p id="amount-hint" class="muted">只用來換算各類資產的金額，不影響評分。</p>
+      <button id="submit" type="submit">查看結果</button>
+    </form>
+    <p id="message" role="alert"></p>
+
+    <section id="result" tabindex="-1" aria-labelledby="level" hidden>
+      <h2 id="level"></h2>
+      <p id="score"></p>
+      <h3>資產配置區間</h3>
+      <table>
+        <thead>
+          <tr><th scope="col">資產</th><th scope="col">比例</th><th scope="col" id="amount-heading">金額（元）</th></tr>
+        </thead>
+        <tbody id="allocation"></tbody>
+      </table>
+      <h3>建議</h3>
+      <p id="advice"></p>
+      <h3>免責聲明</h3>
+      <p id="disclaimer"></p>
+    </section>
+  </main>
+</body>
+</html>
