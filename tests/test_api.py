@@ -1,12 +1,17 @@
+import re
+
 import pytest
 from fastapi.testclient import TestClient
 
-from app.advice import DISCLAIMER
 from app.allocation import allocate
 from app.main import app
 from app.questionnaire import QUESTIONS
+from app.texts import TEXTS
 
 client = TestClient(app)
+client.params = {"lang": "zh-TW"}  # 規則的測試用中文文案驗證；語言選擇在檔案最後另外測
+default_client = TestClient(app)
+ASSETS = TEXTS["zh-TW"]["assets"]
 ALL_A = {q.id: "a" for q in QUESTIONS}
 ALL_B = {q.id: "b" for q in QUESTIONS}
 ALL_E = {q.id: "e" for q in QUESTIONS}
@@ -23,7 +28,7 @@ def percentages(body):
 
 
 def expected_percentages(level_id):
-    return [(r.asset, r.min_percent, r.max_percent) for r in allocate(level_id)]
+    return [(ASSETS[r.asset], r.min_percent, r.max_percent) for r in allocate(level_id)]
 
 
 def test_index_and_static_files():
@@ -52,7 +57,7 @@ def test_assess(option, score, name):
     assert body["risk_level"]["name"] == name
     assert len(body["allocation"]) == 3
     assert name in body["advice"]
-    assert body["disclaimer"] == DISCLAIMER
+    assert body["disclaimer"] == TEXTS["zh-TW"]["disclaimer"]
 
 
 def test_assess_uses_the_exact_amount_given():
@@ -129,8 +134,10 @@ def test_assess_not_capped(answers, score, level_id):
 
 def test_result_page_labels_numbers_as_illustrative():
     result = client.get("/").text.split('id="result"')[1]
-    allocation = result.split("<h3>資產配置區間</h3>")[1].split("<table>")[0]
-    assert "題目配分與資產配置比例皆為示意值" in allocation
+    allocation = result.split('<h3 data-text="allocation">')[1].split("<table>")[0]
+    assert 'data-text="illustrative"' in allocation
+    assert "題目配分與資產配置比例皆為示意值" in TEXTS["zh-TW"]["ui"]["illustrative"]
+    assert "scores and asset allocation percentages are illustrative" in TEXTS["en"]["ui"]["illustrative"]
 
 
 @pytest.mark.parametrize(
@@ -168,3 +175,89 @@ def test_malformed_body_is_a_client_error(body):
     )
     assert 400 <= response.status_code < 500
     assert response.json()["detail"]
+
+
+ENGLISH_BY_DEFAULT = [
+    ({}, "en"), ({"lang": "en"}, "en"), ({"lang": "xx"}, "en"), ({"lang": ""}, "en"),
+    ({"lang": "zh-TW"}, "zh-TW"), ({"lang": "zh-tw"}, "zh-TW"),
+]
+
+
+@pytest.mark.parametrize("params, lang", ENGLISH_BY_DEFAULT)
+def test_language_of_every_response(params, lang):
+    texts = TEXTS[lang]
+    questions = default_client.get("/api/questionnaire", params=params).json()["questions"]
+    assert {q["id"]: q["text"] for q in questions} == {
+        q: t["text"] for q, t in texts["questions"].items()
+    }
+
+    payload = {"answers": ALL_E | {"horizon": "a"}, "amount": 1_000_000}
+    body = default_client.post("/api/assess", params=params, json=payload).json()
+    assert body["risk_level"]["name"] == texts["risk_levels"]["conservative"]["name"]
+    assert body["score_level"]["name"] == texts["risk_levels"]["aggressive"]["name"]
+    assert body["cap_reasons"][0]["answer"] == texts["questions"]["horizon"]["options"]["a"]
+    assert [r["asset"] for r in body["allocation"]] == list(texts["assets"].values())
+    assert texts["notes"]["horizon=a"] in body["advice"]
+    assert body["disclaimer"] == texts["disclaimer"]
+
+
+@pytest.mark.parametrize("params, lang", ENGLISH_BY_DEFAULT)
+@pytest.mark.parametrize(
+    "answers, key",
+    [
+        ({}, "missing"),
+        (ALL_A | {"age": "z"}, "unknown_option"),
+        (ALL_A | {"extra": "a"}, "unknown_questions"),
+        (None, "invalid_request"),
+    ],
+)
+def test_language_of_error_messages(params, lang, answers, key):
+    response = default_client.post("/api/assess", params=params, json={"answers": answers})
+    assert response.status_code == 422
+    fixed_text = max(re.split(r"\{\w+\}", TEXTS[lang]["errors"][key]), key=len)
+    assert fixed_text in response.json()["detail"]
+
+
+def test_english_result_reads_as_intended():
+    payload = {"answers": ALL_E | {"horizon": "a"}, "amount": 1_000_000}
+    body = default_client.post("/api/assess", json=payload).json()
+    assert body["cap_notice"] == (
+        'Your total score is 31 (Aggressive), but you answered "Less than 1 year" to '
+        '"How long until you expect to use this money?" '
+        'The highest risk level allowed for this answer is "Conservative", '
+        'so we have adjusted your risk profile to "Conservative".'
+    )
+    assert (
+        "Cash and time deposits: 60%–80% (about NT$600,000–800,000); "
+        "Investment-grade bonds: 20%–40% (about NT$200,000–400,000); "
+        "Stocks and equity funds: no allocation."
+    ) in body["advice"]
+
+
+def _without_text(value):
+    """拿掉所有文字，只留數字、布林與 id。"""
+    if isinstance(value, dict):
+        return {
+            k: _without_text(v)
+            for k, v in value.items()
+            if not isinstance(v, str) or k in ("id", "question_id", "option_id")
+        }
+    return [_without_text(v) for v in value] if isinstance(value, list) else value
+
+
+@pytest.mark.parametrize("amount", [None, 1_234_567])
+@pytest.mark.parametrize(
+    "triggers",
+    [
+        [], ["loss_tolerance"], ["drop_reaction"], ["horizon"], ["loss_tolerance", "drop_reaction"],
+        ["drop_reaction", "horizon"], ["loss_tolerance", "drop_reaction", "horizon"],
+    ],
+)
+def test_language_changes_only_the_text(triggers, amount):
+    payload = {"answers": ALL_E | dict.fromkeys(triggers, "a"), "amount": amount}
+    english, chinese = (
+        default_client.post("/api/assess", params={"lang": lang}, json=payload).json()
+        for lang in ("en", "zh-TW")
+    )
+    assert english["advice"] != chinese["advice"]
+    assert _without_text(english) == _without_text(chinese)

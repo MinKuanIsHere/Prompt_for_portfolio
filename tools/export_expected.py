@@ -1,4 +1,4 @@
-"""用 Python 跑完所有作答組合，產生 tests/engine_expected.json，供 verify_engine.mjs 比對 JS。
+"""用 Python 以每種語言跑完所有作答組合，產生 tests/engine_expected.json，供 verify_engine.mjs 比對 JS。
 
 在 repo 根目錄執行：python -m tools.export_expected
 順序與序列化規則見 README「JS 與 Python 的一致性比對」；兩邊必須同步修改。
@@ -9,15 +9,17 @@ import json
 import os
 from collections.abc import Iterator
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from itertools import combinations, product
 from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from app.main import app, assess
+from app.main import app, assess, questionnaire
 from app.models import AssessRequest
 from app.overrides import CAP_RULES
 from app.questionnaire import QUESTIONS
+from app.texts import LANGUAGES
 
 EXPECTED_PATH = Path(__file__).resolve().parent.parent / "tests" / "engine_expected.json"
 
@@ -34,9 +36,9 @@ def canonical(value: object) -> str:
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
 
-def record(answers: dict[str, str], amount: int | None) -> dict:
+def record(answers: dict[str, str], amount: int | None, lang: str) -> dict:
     """直接呼叫 /api/assess 的處理函式，比對的就是 API 真正的回傳內容。"""
-    result = assess(AssessRequest(answers=answers, amount=amount)).model_dump(mode="json")
+    result = assess(AssessRequest(answers=answers, amount=amount), lang).model_dump(mode="json")
     return {"answers": answers, "amount": amount, "result": result}
 
 
@@ -46,9 +48,9 @@ def all_answers() -> Iterator[dict[str, str]]:
         yield {q.id: option for q, option in zip(QUESTIONS, options, strict=True)}
 
 
-def hashed_lines(answers: dict[str, str]) -> list[tuple[str, str, bytes]]:
+def hashed_lines(answers: dict[str, str], lang: str) -> list[tuple[str, str, bytes]]:
     """一組作答依序套用 AMOUNTS，每筆為 (risk_level id, 觸發條件, 要雜湊的內容)。"""
-    records = [record(answers, amount) for amount in AMOUNTS]
+    records = [record(answers, amount, lang) for amount in AMOUNTS]
     return [
         (r["result"]["risk_level"]["id"], trigger_key(answers), (canonical(r) + "\n").encode())
         for r in records
@@ -72,17 +74,22 @@ class Digest:
         return {"records": self.records, "sha256": self._hash.hexdigest()}
 
 
-def build_digests() -> dict:
+def build_digests() -> dict[str, dict]:
+    """每種語言各自雜湊，鍵為語言代碼。"""
+    # 平行計算只為了縮短時間；map 依輸入順序回傳，雜湊順序不受影響。
+    with ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
+        return {lang: _language_digests(pool, lang) for lang in LANGUAGES}
+
+
+def _language_digests(pool: ProcessPoolExecutor, lang: str) -> dict:
     overall = Digest()
     by_risk_level: dict[str, Digest] = {}
     by_triggers: dict[str, Digest] = {}
-    # 平行計算只為了縮短時間；map 依輸入順序回傳，雜湊順序不受影響。
-    with ProcessPoolExecutor(min(4, os.cpu_count() or 1)) as pool:
-        for lines in pool.map(hashed_lines, all_answers(), chunksize=500):
-            for level_id, triggers, line in lines:
-                overall.add(line)
-                by_risk_level.setdefault(level_id, Digest()).add(line)
-                by_triggers.setdefault(triggers, Digest()).add(line)
+    for lines in pool.map(partial(hashed_lines, lang=lang), all_answers(), chunksize=500):
+        for level_id, triggers, line in lines:
+            overall.add(line)
+            by_risk_level.setdefault(level_id, Digest()).add(line)
+            by_triggers.setdefault(triggers, Digest()).add(line)
     return {
         "overall": overall.export(),
         "by_risk_level": {k: d.export() for k, d in sorted(by_risk_level.items())},
@@ -104,7 +111,7 @@ def _untriggered(score: int) -> dict[str, str]:
     return {q.id: q.options[i].id for q, i in zip(QUESTIONS, chosen, strict=True)}
 
 
-def build_named_cases() -> dict[str, dict]:
+def build_named_cases(lang: str) -> dict[str, dict]:
     cases: dict[str, tuple[dict[str, str], int | None]] = {
         "lowest-7": (ALL_A, None),
         "highest-35": (ALL_E, None),
@@ -147,10 +154,10 @@ def build_named_cases() -> dict[str, dict]:
         "amount-near-max": (ALL_E, 999_999_999_999),
         "amount-max": (ALL_E, 1_000_000_000_000),
     }
-    return {name: record(*case) for name, case in cases.items()}
+    return {name: record(*case, lang) for name, case in cases.items()}
 
 
-def build_error_cases() -> dict[str, dict]:
+def build_error_cases(lang: str) -> dict[str, dict]:
     payloads = {
         "no-answers": {"answers": {}, "amount": None},
         "one-missing": {"answers": {k: v for k, v in ALL_A.items() if k != "goal"}, "amount": None},
@@ -171,7 +178,7 @@ def build_error_cases() -> dict[str, dict]:
     client = TestClient(app)
     cases = {}
     for name, payload in payloads.items():
-        response = client.post("/api/assess", json=payload)
+        response = client.post("/api/assess", params={"lang": lang}, json=payload)
         if response.status_code != 422:
             raise RuntimeError(f"{name} 應該被拒絕，卻得到 {response.status_code}")
         cases[name] = payload | {"error": response.json()["detail"]}
@@ -179,12 +186,19 @@ def build_error_cases() -> dict[str, dict]:
 
 
 def build_expected() -> dict:
+    digests = build_digests()
     return {
         "amounts": list(AMOUNTS),
         "triggers": [{"question_id": q, "option_id": o} for q, o in TRIGGERS],
-        "digests": build_digests(),
-        "named_cases": build_named_cases(),
-        "error_cases": build_error_cases(),
+        "languages": {
+            lang: {
+                "questions": questionnaire(lang).model_dump()["questions"],
+                "digests": digests[lang],
+                "named_cases": build_named_cases(lang),
+                "error_cases": build_error_cases(lang),
+            }
+            for lang in LANGUAGES
+        },
     }
 
 

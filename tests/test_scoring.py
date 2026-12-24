@@ -1,31 +1,15 @@
-import re
-from pathlib import Path
-
 import pytest
 
 from app.questionnaire import QUESTIONS
 from app.scoring import (
     MAX_SCORE,
     MIN_SCORE,
-    RISK_LEVELS,
     InvalidAnswersError,
     risk_level,
     total_score,
 )
 
-README = Path(__file__).resolve().parent.parent / "README.md"
 ALL_A = {q.id: "a" for q in QUESTIONS}
-
-
-def test_levels_match_readme_table():
-    rows = re.findall(
-        r"^\| *(\S+型)\s*\| *(\d+) *[-–] *(\d+) *\| *(.*?) *\|$",
-        README.read_text(encoding="utf-8"),
-        re.M,
-    )
-    assert rows == [
-        (r.name, str(r.min_score), str(r.max_score), r.description) for r in RISK_LEVELS
-    ]
 
 
 def test_questionnaire_spans_exactly_the_score_range():
@@ -46,17 +30,17 @@ def test_total_score(option, expected):
 
 
 @pytest.mark.parametrize(
-    "score, name",
+    "score, level_id",
     [
-        (7, "保守型"), (10, "保守型"),
-        (11, "安穩型"), (15, "安穩型"),
-        (16, "穩健型"), (22, "穩健型"),
-        (23, "成長型"), (30, "成長型"),
-        (31, "積極型"), (35, "積極型"),
+        (7, "conservative"), (10, "conservative"),
+        (11, "stable"), (15, "stable"),
+        (16, "moderate"), (22, "moderate"),
+        (23, "growth"), (30, "growth"),
+        (31, "aggressive"), (35, "aggressive"),
     ],
 )
-def test_level_boundaries(score, name):
-    assert risk_level(score).name == name
+def test_level_boundaries(score, level_id):
+    assert risk_level(score).id == level_id
 
 
 @pytest.mark.parametrize("score", [6, 36])
@@ -65,17 +49,26 @@ def test_score_out_of_range(score):
         risk_level(score)
 
 
-def test_missing_answer():
+@pytest.mark.parametrize(
+    "lang, message",
+    [("en", r"Not answered yet: What is your age\?"), ("zh-TW", "尚未作答：您的年齡是？")],
+)
+def test_missing_answer(lang, message):
     answers = {k: v for k, v in ALL_A.items() if k != "age"}
-    with pytest.raises(InvalidAnswersError, match="尚未作答：您的年齡是？"):
-        total_score(answers)
+    with pytest.raises(InvalidAnswersError, match=message):
+        total_score(answers, lang)
 
 
-def test_option_out_of_range():
-    with pytest.raises(InvalidAnswersError, match="沒有 'f' 這個選項"):
-        total_score(ALL_A | {"age": "f"})
+@pytest.mark.parametrize(
+    "lang, message",
+    [("en", "'f' is not an option for \"What is your age"), ("zh-TW", "沒有 'f' 這個選項")],
+)
+def test_option_out_of_range(lang, message):
+    with pytest.raises(InvalidAnswersError, match=message):
+        total_score(ALL_A | {"age": "f"}, lang)
 
 
-def test_unknown_question():
-    with pytest.raises(InvalidAnswersError, match="未知的題目"):
-        total_score(ALL_A | {"salary": "a"})
+@pytest.mark.parametrize("lang, message", [("en", "Unknown questions"), ("zh-TW", "未知的題目")])
+def test_unknown_question(lang, message):
+    with pytest.raises(InvalidAnswersError, match=message):
+        total_score(ALL_A | {"salary": "a"}, lang)

@@ -1,4 +1,7 @@
 # Prompt_for_portfolio
+
+[繁體中文](README.zh-TW.md)
+
 Using Large Language Model, MASK Language Model, BERT, FLAN-T5.
 
 ## Application
@@ -14,62 +17,62 @@ Suppose the user enters "I am a 70-year-old man with a sum of 1 million, how sho
 2. https://huggingface.co/google/flan-t5-xxl
 
 ## Often used to estimate investors’ risk-return levels
-| 風險屬性	 | 風險水平 | 投資取向 |
+| Risk profile | Risk score | Investment approach |
 | -------- | -------- | -------- |
-| 保守型 | 7 - 10     | 代表您不願意接受任何投資風險, 您適合的金融產品偏向報酬來自利息收入的產品，縱使利率水準未必跟得上通貨膨脹的幅度。|
-| 安穩型	 | 11 –15 | 代表您可以接受低投資風險,希望預期報酬率可以優於中期存款利率,以期投資本金不因通貨膨脹而貶值。 |
-| 穩健型	 | 16 –22 | 代表您可以接受中等的投資風險,希望預期報酬率可以優於長期存款利率;以期投資本金不因通貨膨脹而貶值,您可以接受高一點程度的波動。 |
-| 成長型	 | 23 –30 | 代表您可以接受高度的投資風險,短、中及長期的波動性均高,希望預期報酬率可以大幅超過通貨膨脹率且適合具波動性的投資品;了解風險及報酬是相對應的，您適合投資的產品是具高報酬且高風險的。 |
-| 積極型	 | 31 –35 | 代表您可以接受非常高度的投資風險,短、中及長期的波動性均高,也希望預期報酬極度豐厚,您適合波動性極大的投資產品;預期波動性極高，你可以接受極大的資本損失。 |
+| Conservative | 7 - 10 | This means you are not willing to accept any investment risk. The financial products that suit you tend to be those whose returns come from interest income, even though interest rates may not keep up with inflation. |
+| Moderately Conservative | 11 - 15 | This means you can accept low investment risk and hope for an expected return above medium-term deposit rates, so that your principal does not lose value to inflation. |
+| Moderate | 16 - 22 | This means you can accept medium investment risk and hope for an expected return above long-term deposit rates, so that your principal does not lose value to inflation. You can accept a somewhat higher degree of volatility. |
+| Growth | 23 - 30 | This means you can accept high investment risk, with high volatility over the short, medium and long term. You hope for an expected return well above the inflation rate, and volatile investments suit you. You understand that risk and return go together, and the products that suit you are high-return and high-risk. |
+| Aggressive | 31 - 35 | This means you can accept very high investment risk, with high volatility over the short, medium and long term, and you also hope for extremely generous expected returns. Extremely volatile investment products suit you. Expected volatility is extremely high, and you can accept extremely large capital losses. |
 
-## Web MVP（Milestone 1）
-填完問卷後，由規則引擎計算風險分數，並顯示風險等級、資產配置區間與白話建議。不呼叫任何外部 API。有兩種執行方式，規則與結果相同：
+## Web MVP (Milestone 1)
+After the questionnaire is completed, a rule engine calculates a risk score and shows the risk level, asset allocation ranges and advice in plain language. It does not call any external API. There are two ways to run it, with the same rules and results:
 
-- **靜態版**：全部在瀏覽器內計算，不需要後端，可以放上 GitHub Pages。只做規則式互動，不接 LLM 或任何外部服務。
-- **FastAPI 版**：同一個頁面，另外提供 `/api/*`，供日後在本機接 LLM。
+- **Static version**: everything is calculated in the browser, so no backend is needed and it can be hosted on GitHub Pages. It only offers rule-based interaction and does not connect to an LLM or any external service.
+- **FastAPI version**: the same page, plus `/api/*` for connecting an LLM on your own machine later.
 
-> **免責聲明**：本工具為教學與作品集用途的示意工具，不構成投資建議，也不保證任何報酬。投資有風險，做決定前請自行評估或諮詢合格的專業人員。
+> **Disclaimer**: This is an illustrative tool built for educational purposes and as a software portfolio project. It does not constitute investment advice and does not guarantee any returns. Investing involves risk. Before making any decision, please carry out your own evaluation or consult a qualified professional.
 
-### 畫面截圖
-**問答過程**：逐題點選選項回答，隨時可以回上一題或重新來一次。
+### Screenshots
+**Answering the questions**: choose an option for each question. You can go back to the previous question or start over at any time.
 
-![問答進行到第 4 題：上方是助理的開場白、前三題與使用者的回答，下方是目前這題的選項按鈕](assets/screenshots/01-conversation.png)
+![The questionnaire at question 4: the assistant's introduction, the first three questions and the user's answers at the top, and the option buttons for the current question at the bottom](assets/screenshots/en/01-conversation.png)
 
-**降級說明**：總分 31 分原屬積極型，但資金未滿 1 年就要動用，因此調降為保守型並說明原因。
+**Why the level was lowered**: a total score of 31 would be Aggressive, but the money is needed in less than 1 year, so the level is lowered to Conservative and the reason is explained.
 
-![結果頁顯示風險等級為保守型、總分 31 分，以及等級由積極型調降為保守型的原因](assets/screenshots/02-risk-capped.png)
+![The result page showing the risk level Conservative, a total score of 31, and the reason the level was lowered from Aggressive to Conservative](assets/screenshots/en/02-risk-capped.png)
 
-**資產配置與建議**：同一次作答的配置區間，以 100 萬元換算成金額，並附上白話建議與免責聲明。
+**Asset allocation and advice**: the allocation ranges for the same set of answers, converted into amounts for NT$1,000,000, with advice in plain language and the disclaimer.
 
-![資產配置區間表格與換算金額、示意值提示、建議文字與免責聲明](assets/screenshots/03-allocation.png)
+![The table of asset allocation ranges with converted amounts, the notice that the values are illustrative, the advice and the disclaimer](assets/screenshots/en/03-allocation.png)
 
-### 靜態版：本機預覽
-只需要 Python 內建的靜態伺服器，不必安裝套件。瀏覽器不允許從 `file://` 載入 JS 模組，所以不能直接點開 `index.html`：
+### Static version: local preview
+You only need Python's built-in static file server; no packages have to be installed. Browsers do not allow JS modules to be loaded from `file://`, so you cannot open `index.html` directly:
 
 ```sh
 python3 -m http.server 8001 --bind 127.0.0.1
 ```
-開啟 http://127.0.0.1:8001/ 。
+Open http://127.0.0.1:8001/ .
 
-GitHub Pages 的網址帶有子路徑（`/Prompt_for_portfolio/`），要在本機模擬：
+GitHub Pages URLs include a subpath (`/Prompt_for_portfolio/`). To simulate this locally:
 
 ```sh
 mkdir -p /tmp/pages && ln -sfn "$PWD" /tmp/pages/Prompt_for_portfolio
 python3 -m http.server 8001 --bind 127.0.0.1 --directory /tmp/pages
 ```
-開啟 http://127.0.0.1:8001/Prompt_for_portfolio/ 。
+Open http://127.0.0.1:8001/Prompt_for_portfolio/ .
 
-### 靜態版：部署到 GitHub Pages
-目前尚未啟用。需要時由 repo 管理者操作，沒有建置步驟：
+### Static version: deploying to GitHub Pages
+This is not enabled yet. When it is needed, a repo administrator can do the following; there is no build step:
 
-1. 確認 `static/api.js` 的 `USE_BACKEND` 是 `false`。
-2. 把含有根目錄 `index.html` 的版本推送到要發佈的 branch。
-3. 在 GitHub 的 Settings → Pages，Source 選 **Deploy from a branch**，選該 branch 與 `/ (root)`。
+1. Make sure `USE_BACKEND` in `static/api.js` is `false`.
+2. Push a version that has `index.html` in the root directory to the branch you want to publish.
+3. In GitHub, go to Settings → Pages, set Source to **Deploy from a branch**, and choose that branch and `/ (root)`.
 
-這種方式會發佈整個 branch 的內容，不只 `index.html` 與 `static/`。
+This publishes the contents of the entire branch, not just `index.html` and `static/`.
 
-### FastAPI 版：安裝
-已在 Python 3.14 上測試。
+### FastAPI version: installation
+Tested on Python 3.14.
 
 ```sh
 python3 -m venv venv
@@ -77,126 +80,125 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### FastAPI 版：啟動
+### FastAPI version: running
 ```sh
 uvicorn app.main:app
 ```
-開啟 http://127.0.0.1:8000 ，按 `Ctrl+C` 結束。頁面預設仍在瀏覽器內計算，要走後端見下一節。
+Open http://127.0.0.1:8000 , and press `Ctrl+C` to stop. By default the page still calculates in the browser; see the next section to use the backend.
 
-### 切換到後端
-`static/api.js` 的 `USE_BACKEND` 決定在哪裡計算：
+### Switching to the backend
+`USE_BACKEND` in `static/api.js` decides where the calculation happens:
 
-| 值 | 行為 | 何時使用 |
+| Value | Behavior | When to use |
 | -------- | -------- | -------- |
-| `false`（預設） | 瀏覽器內的 `engine.js` 計算 | 靜態版、GitHub Pages |
-| `true` | 呼叫 FastAPI 的 `/api/*` | 要用 LLM 潤飾建議文字時 |
+| `false` (default) | Calculated by `engine.js` in the browser | Static version, GitHub Pages |
+| `true` | Calls FastAPI's `/api/*` | When you want an LLM to polish the advice text |
 
-改成 `true` 後以 `uvicorn app.main:app` 啟動，並重新整理頁面。後端失敗時頁面會直接顯示錯誤，刻意不自動退回本地計算，以免把問題藏起來。部署到 GitHub Pages 前要改回 `false`。
+After changing it to `true`, start the app with `uvicorn app.main:app` and reload the page. If the backend fails, the page shows the error directly. It deliberately does not fall back to local calculation, so that problems are not hidden. Change it back to `false` before deploying to GitHub Pages.
 
-### 在本機使用 LLM
-**目前尚未接上任何 LLM**：`app/advice.py` 的 `polish()` 原樣回傳文字，設定環境變數還不會有任何效果。要使用的人 clone repo 後，在自己的電腦上：
+### Using an LLM on your own machine
+**No LLM is connected yet**: `polish()` in `app/advice.py` returns the text unchanged, so setting environment variables has no effect for now. If you want to use one, clone the repo and do the following on your own computer:
 
-1. 在 `polish()` 實作 LLM 呼叫，設定一律從環境變數讀取。只能改寫語氣，不可更動數字、風險等級或配置區間；失敗時拋出例外，會自動改用規則引擎的原文。
-2. `cp env.example .env`，填入自己的 `LLM_API_KEY` 與 `LLM_MODEL`。`.env` 已被 `.gitignore` 排除，不可 commit。
-3. 把 `USE_BACKEND` 改成 `true`，載入環境變數後啟動：`set -a; source .env; set +a; uvicorn app.main:app`
+1. Implement the LLM call in `polish()`, and read all settings from environment variables. It may only rewrite the tone; it must not change any numbers, the risk level or the allocation ranges. Raise an exception on failure, and the original text from the rule engine is used automatically.
+2. Run `cp env.example .env` and fill in your own `LLM_API_KEY` and `LLM_MODEL`. `.env` is already excluded by `.gitignore` and must not be committed.
+3. Change `USE_BACKEND` to `true`, then load the environment variables and start the app: `set -a; source .env; set +a; uvicorn app.main:app`
 
-API key 只能放在後端。不要寫進 `static/` 或 `index.html`，那裡的內容所有訪客都看得到。
+The API key may only be kept in the backend. Do not put it in `static/` or `index.html`, because every visitor can see what is there.
 
-### 測試
+### Tests
 ```sh
 pytest
 ```
-包含下一節的窮舉比對，約需半分鐘。沒有安裝 Node.js 時，JS 引擎的比對會標示為 skipped。
+This includes the exhaustive comparison described in the next section and takes about half a minute. If Node.js is not installed, the JS engine comparison is reported as skipped.
 
-### JS 與 Python 的一致性比對
-規則有兩份實作：Python（`app/`）與 JS（`static/engine.js`）。以 Python 為準：題庫與規則資料由它匯出，邏輯則以窮舉比對確認一致。
+### Checking that JS and Python agree
+The rules are implemented twice: in Python (`app/`) and in JS (`static/engine.js`). Python is authoritative: the question bank and rule data are exported from it, and an exhaustive comparison confirms that the logic matches.
 
 ```sh
 node tools/verify_engine.mjs
 ```
-只用 Node.js 內建模組，已在 Node.js 26 上測試。
+It uses only modules built into Node.js and has been tested on Node.js 26.
 
-**修改 `app/` 的題庫或規則之後**，依序執行：
+**After changing the question bank or rules in `app/`**, run these in order:
 
 ```sh
-python -m tools.export_data       # 重新產生 static/data.json
-python -m tools.export_expected   # 重新產生 tests/engine_expected.json
-node tools/verify_engine.mjs      # 確認 JS 仍與 Python 一致
+python -m tools.export_data       # regenerate static/data.json
+python -m tools.export_expected   # regenerate tests/engine_expected.json
+node tools/verify_engine.mjs      # confirm that JS still matches Python
 ```
-如果改的是邏輯而不只是資料，要同步修改 `static/engine.js`。commit 前請看 `tests/engine_expected.json` 的 diff，確認具名案例的變動都在預期中。忘記重新產生時 `pytest` 會失敗。
+If you changed logic and not just data, update `static/engine.js` as well. Before committing, look at the diff of `tests/engine_expected.json` and confirm that every change to the named cases is expected. `pytest` fails if you forget to regenerate the files.
 
-比對方式（`tools/export_expected.py` 與 `tools/verify_engine.mjs` 必須相同）：
+How the comparison works (`tools/export_expected.py` and `tools/verify_engine.mjs` must do the same):
 
-- **順序**：題目與選項都依題庫順序，最後一題變動最快，共 5⁷ = 78,125 組；每組依序計算「不填金額」與「1,234,567 元」，共 156,250 筆。
-- **每筆內容**：`{"answers", "amount", "result"}`，`result` 是 `POST /api/assess` 的完整回傳。
-- **序列化**：JSON 的 key 依字母排序、無空白、不跳脫非 ASCII 字元、UTF-8，每筆以換行字元結尾。
-- **digest**：依序餵進 SHA-256。除了總體，還依 `risk_level` 與「觸發了哪些否決條件」分組，不符時可以看出是哪一塊。
-- **具名案例與不合法的輸入**：保存完整的預期輸出，不符時會列出是哪個欄位。
+- **Order**: questions and options follow the order of the question bank, with the last question changing fastest, for a total of 5⁷ = 78,125 combinations. Each combination is calculated first with no amount and then with an amount of 1,234,567, for a total of 156,250 records.
+- **Contents of each record**: `{"answers", "amount", "result"}`, where `result` is the complete response of `POST /api/assess`.
+- **Serialization**: JSON with keys in alphabetical order, no whitespace, non-ASCII characters not escaped, UTF-8, and a newline at the end of each record.
+- **Digest**: records are fed into SHA-256 in order. Besides the overall digest, there are digests grouped by `risk_level` and by which override conditions were triggered, so a mismatch shows which part is affected.
+- **Named cases and invalid input**: the complete expected output is stored, and a mismatch lists the fields that differ.
 
-### 目錄結構
+### Directory structure
 ```
 app/
-  main.py            FastAPI app 與路由
+  main.py            FastAPI app and routes
   models.py          request / response schema
-  questionnaire.py   題庫：題目、選項、配分
-  scoring.py         答案 -> 總分 -> 風險等級（純函式）
-  overrides.py       否決條件：替風險等級設上限（純函式）
-  allocation.py      風險等級 -> 資產配置區間（純函式）
-  advice.py          建議文字、免責聲明、LLM 潤飾接口 polish()
-index.html           頁面，靜態版與 FastAPI 版共用
-static/              對話式介面（原生 CSS / JS）
-  app.js             對話流程與畫面
-  api.js             資料層：loadQuestionnaire()、assess()，UI 只透過這兩個函式取得資料；USE_BACKEND 開關
-  engine.js          規則引擎的 JS 版本
-  data.json          題庫與規則，由 tools/export_data.py 產生，不要手改
-tools/               匯出資料、產生預期結果、比對 JS 與 Python
-tests/               pytest 測試；engine_expected.json 由 tools/export_expected.py 產生
-env.example          環境變數範例（Milestone 1 不需要設定）
+  questionnaire.py   question bank: questions, options, scores
+  scoring.py         answers -> total score -> risk level (pure functions)
+  overrides.py       override conditions: cap the risk level (pure functions)
+  allocation.py      risk level -> asset allocation ranges (pure functions)
+  advice.py          advice text, disclaimer, and polish(), the hook for LLM polishing
+index.html           the page, shared by the static and FastAPI versions
+static/              conversational interface (plain CSS / JS)
+  app.js             conversation flow and display
+  api.js             data layer: loadQuestionnaire() and assess(), the only two functions the UI uses to get data; the USE_BACKEND switch
+  engine.js          JS version of the rule engine
+  data.json          question bank and rules, generated by tools/export_data.py; do not edit by hand
+tools/               export data, generate expected results, compare JS with Python
+tests/               pytest tests; engine_expected.json is generated by tools/export_expected.py
+env.example          example environment variables (no setup needed for Milestone 1)
 ```
-舊版 tkinter demo 仍保留在 `main.py` / `prompt.py`，僅供參考。
+The old tkinter demo is kept in `main.py` / `prompt.py` for reference only.
 
 ### API
-| Endpoint | 說明 |
+| Endpoint | Description |
 | -------- | -------- |
-| `GET /api/questionnaire` | 題目與選項 |
-| `POST /api/assess` | 請求為 `{"answers": {題目 id: 選項 id}, "amount": 金額}`；每題必答，`amount` 選填，只用來換算金額，不影響評分。不合法的輸入回 4xx 與 `detail` 訊息 |
+| `GET /api/questionnaire` | Questions and options |
+| `POST /api/assess` | The request is `{"answers": {question id: option id}, "amount": amount}`. Every question must be answered. `amount` is optional, is only used to convert percentages into amounts, and does not affect the score. Invalid input returns a 4xx status and a `detail` message |
 
-`POST /api/assess` 回傳：
+`POST /api/assess` returns:
 
-| 欄位 | 說明 | 未降級時 |
+| Field | Description | When the level is not lowered |
 | -------- | -------- | -------- |
-| `score` | 原始總分，不受否決條件影響 | 同左 |
-| `score_level` | 只依總分算出的原始等級 | 同左 |
-| `risk_level` | 實際採用的等級；`allocation` 與 `advice` 都依此產生 | 與 `score_level` 相同 |
-| `cap_reasons` | 降級時，所有觸發否決條件的回答，每項有 `question_id`、`question`、`option_id`、`answer`、`max_level`（這項單獨的上限等級）、`decisive`（這項的上限是否就是最終採用的等級，可能不只一項為 `true`） | `[]` |
-| `cap_notice` | 可直接顯示的降級說明，多項觸發時含換行 | `null` |
-| `allocation` | 各類資產的比例區間；有填 `amount` 時附金額，否則金額為 `null` | 同左 |
-| `advice`、`disclaimer` | 建議文字、免責聲明 | 同左 |
+| `score` | The original total score, unaffected by override conditions | Same |
+| `score_level` | The original level based only on the total score | Same |
+| `risk_level` | The level actually applied; both `allocation` and `advice` are based on it | Same as `score_level` |
+| `cap_reasons` | When the level is lowered, every answer that triggered an override condition. Each item has `question_id`, `question`, `option_id`, `answer`, `max_level` (the cap set by this item alone) and `decisive` (whether this item's cap is the level finally applied; more than one item may be `true`) | `[]` |
+| `cap_notice` | An explanation of why the level was lowered, ready to display; contains line breaks when several conditions are triggered | `null` |
+| `allocation` | The percentage range for each asset class; includes amounts when `amount` is given, otherwise the amounts are `null` | Same |
+| `advice`, `disclaimer` | The advice text and the disclaimer | Same |
 
-### 否決條件（風險等級上限）
-有些回答不能被其他題的高分抵銷。符合以下條件時，不論總分多高，風險等級都有上限：
+### Override conditions (caps on the risk level)
+Some answers cannot be offset by high scores on other questions. When one of the following applies, the risk level is capped no matter how high the total score is:
 
-| 題目 | 觸發的回答 | 最高等級 | 股票比例 | 理由 |
+| Question | Triggering answer | Highest level | Stock percentage | Reason |
 | -------- | -------- | -------- | -------- | -------- |
-| 一年內，您最多能接受這筆資金虧損多少？（`loss_tolerance`） | 完全不能接受虧損（`a`） | 保守型 | 0% | 使用者明示的絕對底線 |
-| 如果投資在短期內下跌 20%，您最可能怎麼做？（`drop_reaction`） | 全部賣出（`a`） | 安穩型 | 10%–20% | 行為傾向 |
-| 這筆資金預計多久之後才會動用？（`horizon`） | 未滿 1 年（`a`） | 保守型 | 0% | 資金期限是硬條件，不是風險偏好 |
+| What is the largest loss on this money that you could accept within one year? (`loss_tolerance`) | I cannot accept any loss (`a`) | Conservative | 0% | An absolute limit stated by the user |
+| If your investment fell 20% in a short period, what would you most likely do? (`drop_reaction`) | Sell everything (`a`) | Moderately Conservative | 10%–20% | A behavioral tendency |
+| How long until you expect to use this money? (`horizon`) | Less than 1 year (`a`) | Conservative | 0% | The time horizon is a hard constraint, not a risk preference |
 
-**上限為什麼不同**：「完全不能接受虧損」是絕對底線，只要配置股票就與它矛盾；「未滿 1 年」是資金期限的硬條件，短期內要用的錢不適合放在股票。所以這兩條都降到股票 0% 的保守型。「全部賣出」描述的是下跌時的行為傾向，不代表完全不能接受虧損，降到股票 0% 過嚴，所以只降到安穩型。
+**Why the caps differ**: "I cannot accept any loss" is an absolute limit, and any allocation to stocks contradicts it. "Less than 1 year" is a hard constraint on the time horizon, because money needed in the short term should not be in stocks. Both therefore lower the level to Conservative, with 0% in stocks. "Sell everything" describes a behavioral tendency when prices fall. It does not mean that the user cannot accept any loss, so lowering the level to 0% in stocks would be too strict, and it is only lowered to Moderately Conservative.
 
-**「最多 5%」虧損不是否決條件，這是刻意的設計選擇，不是遺漏**：它是偏好光譜上的一點，由評分反映即可，不再加一層否決。因此虧損承受度答「最多 5%」、其他題都選最高分的人，總分 32 分，仍是積極型（股票 80%–95%）。
+**A loss of "Up to 5%" is not an override condition. This is a deliberate design choice, not an omission**: it is one point on a spectrum of preferences, so reflecting it in the score is enough and no extra override is added. As a result, someone who answers "Up to 5%" for loss tolerance and chooses the highest-scoring option for every other question has a total score of 32 and is still Aggressive (80%–95% in stocks).
 
-套用方式：
+How the caps are applied:
 
-- 同時符合多條時，採用最低的上限；降級說明會列出所有符合的條件、各自的上限，以及最終採用的是哪一條。
-- 這是上限，不是指定值，不會調高等級。原等級已在上限以內時不算降級，`cap_reasons` 為 `[]`。
-- 總分不會更動，結果頁會說明降級原因。
+- When several conditions apply, the lowest cap is used. The explanation lists every condition that applies, the cap each one sets, and which one was finally applied.
+- This is a cap, not an assigned value, and it never raises the level. If the original level is already within the cap, it does not count as lowered and `cap_reasons` is `[]`.
+- The total score is not changed, and the result page explains why the level was lowered.
 
-要增減否決條件，修改 `app/overrides.py` 的 `CAP_RULES`，每條規則為「題目 id、選項 id、最高等級 id」，再依「JS 與 Python 的一致性比對」重新產生資料。
+To add or remove override conditions, edit `CAP_RULES` in `app/overrides.py`. Each rule is "question id, option id, highest level id". Then regenerate the data as described in "Checking that JS and Python agree".
 
-### 示意值說明
-**示意用途、非實務建議。** 題目配分與資產配置比例都是示意值（illustrative），沒有研究或回測依據。上方的風險屬性表只提供風險等級、分數區間與描述，以下內容是另外擬定的：
+### About the illustrative values
+**For illustration only, not practical advice.** The question scores and asset allocation percentages are all illustrative values with no research or backtesting behind them. The risk profile table above only provides the risk levels, score ranges and descriptions. The following were drawn up separately:
 
-1. **題目與配分**（`app/questionnaire.py`）：總分 7–35 分恰好等於 7 題、每題 1–5 分，因此設計了年齡、投資經驗、動用時間、資金占比、期望報酬、虧損承受度、下跌反應共 7 題。題目文字、選項切點與配分會直接影響使用者落在哪個等級。
-2. **資產配置比例**（`app/allocation.py`）：依各等級的描述擬定。
-
+1. **Questions and scores** (`app/questionnaire.py`): the total score range of 7–35 is exactly 7 questions with 1–5 points each, so 7 questions were designed: age, investment experience, time until the money is used, share of assets, expected return, loss tolerance and reaction to a fall. The wording of the questions, the cut-off points of the options and the scores directly affect which level a user falls into.
+2. **Asset allocation percentages** (`app/allocation.py`): drawn up based on the description of each level.

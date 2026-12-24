@@ -16,9 +16,10 @@ class AssetRange:
     max_amount: int | None = None
 
 
-CASH = "現金與定存"
-BONDS = "投資等級債券"
-STOCKS = "股票與股票型基金"
+# 資產類別的 id，顯示名稱在 app/texts/ 的 assets。
+CASH = "cash"
+BONDS = "bonds"
+STOCKS = "stocks"
 
 ALLOCATIONS: dict[str, tuple[AssetRange, ...]] = {
     "conservative": (

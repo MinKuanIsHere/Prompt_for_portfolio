@@ -19,18 +19,14 @@ def test_rules_refer_to_existing_options_and_levels():
 # 只要有一題選 a，實際總分最高是 31；33 與 35 在此驗證封頂與分數高低無關。
 @pytest.mark.parametrize("score", [16, 23, 31, 33, 35])
 @pytest.mark.parametrize(
-    "trigger, answer, level_id",
-    [
-        (LOSS, "完全不能接受虧損", "conservative"),
-        (DROP, "全部賣出", "stable"),
-        (HORIZON, "未滿 1 年", "conservative"),
-    ],
+    "trigger, level_id",
+    [(LOSS, "conservative"), (DROP, "stable"), (HORIZON, "conservative")],
     ids=["loss", "drop", "horizon"],
 )
-def test_level_above_the_cap_is_lowered_to_it(score, trigger, answer, level_id):
+def test_level_above_the_cap_is_lowered_to_it(score, trigger, level_id):
     result = apply_caps(risk_level(score), NO_TRIGGER | trigger)
     assert result.level.id == level_id
-    assert [r.answer for r in result.reasons] == [answer]
+    assert {r.question_id: r.option_id for r in result.reasons} == trigger
 
 
 # 11 與 15 分本來就是安穩型：drop_reaction 單獨不會再降級，但仍要列出。
@@ -107,17 +103,44 @@ def test_strictest_rule_wins_regardless_of_order():
 
 
 def test_notice_states_score_both_levels_and_every_reason():
-    level = risk_level(23)
-    notice = cap_notice(23, level, apply_caps(level, NO_TRIGGER | LOSS | DROP | HORIZON))
+    notice = _notice(23, LOSS | DROP | HORIZON)
     for text in (
         "23 分", "成長型", "調整為「保守型」", "完全不能接受虧損", "全部賣出", "未滿 1 年",
     ):
         assert text in notice
 
 
-def _notice(score, triggers):
+def _notice(score, triggers, lang="zh-TW"):
     level = risk_level(score)
-    return cap_notice(score, level, apply_caps(level, NO_TRIGGER | triggers))
+    return cap_notice(score, level, apply_caps(level, NO_TRIGGER | triggers), lang)
+
+
+def test_english_notice_shows_each_cap_and_which_answer_decided():
+    assert _notice(27, DROP | HORIZON, "en") == (
+        "Your total score is 27 (Growth), but 2 of your answers each set a cap on your risk level:\n"
+        '• "If your investment fell 20% in a short period, what would you most likely do?" '
+        'You answered "Sell everything": capped at "Moderately Conservative"\n'
+        '• "How long until you expect to use this money?" '
+        'You answered "Less than 1 year": capped at "Conservative" (applied)\n'
+        "When the caps differ, the lowest one applies. "
+        'The lowest cap comes from "Less than 1 year", '
+        'so we have adjusted your risk profile to "Conservative".'
+    )
+
+
+def test_english_notice_names_every_deciding_answer():
+    notice = _notice(23, LOSS | DROP | HORIZON, "en")
+    assert 'comes from "I cannot accept any loss" and "Less than 1 year", so' in notice
+    assert notice.count("(applied)") == 2
+
+
+def test_english_notice_does_not_compare_caps_that_are_equal():
+    notice = _notice(27, LOSS | HORIZON, "en")
+    assert notice.endswith(
+        'These answers are all capped at "Conservative", '
+        'so we have adjusted your risk profile to "Conservative".'
+    )
+    assert "(applied)" not in notice
 
 
 def test_notice_for_one_reason():

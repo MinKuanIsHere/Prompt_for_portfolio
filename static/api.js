@@ -3,7 +3,8 @@
  * 失敗時 throw Error，message 會直接顯示給使用者。
  */
 
-import { createEngine } from "./engine.js";
+import { createEngine, fill } from "./engine.js";
+import { readBoot } from "./lang.js";
 
 /**
  * 計算在哪裡進行：
@@ -13,45 +14,66 @@ import { createEngine } from "./engine.js";
  */
 const USE_BACKEND = false;
 
-async function request(url, options) {
+const boot = readBoot();
+
+async function request(url, lang, options) {
+  const messages = boot.texts[lang];
   let response;
   try {
     response = await fetch(url, options);
   } catch {
-    throw new Error(
-      USE_BACKEND
-        ? "無法連線到伺服器，請確認伺服器已啟動後再試一次。"
-        : "無法載入問卷資料，請檢查網路連線後再試一次。",
-    );
+    throw new Error(USE_BACKEND ? messages.backend_unreachable : messages.data_unreachable);
   }
   const body = await response.json().catch(() => null);
   if (!response.ok || !body) {
-    throw new Error(body?.detail ?? `伺服器發生錯誤（${response.status}），請稍後再試。`);
+    throw new Error(body?.detail ?? fill(messages.server_error, { status: response.status }));
   }
   return body;
 }
 
-let engine;
+let data;
+const loadData = async (lang) =>
+  (data ??= await request(new URL("data.json", import.meta.url), lang));
 
-async function localEngine() {
-  engine ??= createEngine(await request(new URL("data.json", import.meta.url)));
-  return engine;
+const questionnaires = {};
+
+/**
+ * 某個語言的問卷：介面文字、題目與金額選項。介面文字一律來自 data.json，題目則依 USE_BACKEND 決定來源。
+ * @returns {Promise<{
+ *   texts: Record<string, string>,
+ *   questions: {id: string, text: string, options: {id: string, label: string}[]}[],
+ *   amountStep: {text: string, options: {id: string, label: string, amount: number | null}[]},
+ * }>}
+ */
+export async function loadQuestionnaire(lang) {
+  return (questionnaires[lang] ??= await buildQuestionnaire(lang));
 }
 
-/** @returns {Promise<{id: string, text: string, options: {id: string, label: string}[]}[]>} */
-export async function loadQuestionnaire() {
-  const { questions } = USE_BACKEND ? await request("api/questionnaire") : await localEngine();
-  return questions;
+async function buildQuestionnaire(lang) {
+  const { texts, amount_options: amounts } = await loadData(lang);
+  const { questions } = USE_BACKEND
+    ? await request(`api/questionnaire?lang=${lang}`, lang)
+    : createEngine(data, lang);
+  const { boot: common, ui, amount_question: amountQuestion } = texts[lang];
+  return {
+    texts: { ...common, ...ui },
+    questions,
+    amountStep: {
+      text: amountQuestion.text,
+      options: amounts.map((option) => ({ ...option, label: amountQuestion.options[option.id] })),
+    },
+  };
 }
 
 /**
  * @param {Record<string, string>} answers {題目 id: 選項 id}，每題必答
  * @param {number | null} amount 投資金額（元），只用來換算配置金額
+ * @param {string} lang 回傳文字的語言
  * @returns {Promise<object>} 欄位同 README 的 POST /api/assess 回傳
  */
-export async function assess(answers, amount) {
-  if (!USE_BACKEND) return (await localEngine()).assess(answers, amount);
-  return request("api/assess", {
+export async function assess(answers, amount, lang) {
+  if (!USE_BACKEND) return createEngine(await loadData(lang), lang).assess(answers, amount);
+  return request(`api/assess?lang=${lang}`, lang, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ answers, amount }),
