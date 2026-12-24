@@ -27,7 +27,7 @@ def expected_percentages(level_id):
 
 
 def test_index_and_static_files():
-    assert "<form" in client.get("/").text
+    assert 'id="log"' in client.get("/").text
     assert client.get("/static/app.js").status_code == 200
     assert client.get("/static/style.css").status_code == 200
 

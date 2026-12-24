@@ -57,7 +57,9 @@ app/
   overrides.py       否決條件：替風險等級設上限（純函式）
   allocation.py      風險等級 -> 資產配置區間（純函式）
   advice.py          建議文字、免責聲明、LLM 潤飾接口 polish()
-static/              問卷與結果頁（原生 HTML / CSS / JS）
+static/              對話式介面（原生 HTML / CSS / JS）
+  app.js             對話流程與畫面
+  api.js             資料層：loadQuestionnaire()、assess()，UI 只透過這兩個函式取得資料
 tests/               pytest 測試
 env.example          環境變數範例（Milestone 1 不需要設定）
 ```

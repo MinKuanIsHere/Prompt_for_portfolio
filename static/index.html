@@ -5,41 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>投資風險屬性評估</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="/static/style.css">
-  <script src="/static/app.js" defer></script>
+  <link rel="stylesheet" href="static/style.css">
+  <script src="static/app.js" type="module"></script>
 </head>
 <body>
-  <main>
+  <header>
     <h1>投資風險屬性評估</h1>
-    <p>回答以下問題，了解您的風險屬性與可參考的資產配置。</p>
-    <p class="muted">教學與作品集用途的示意工具，不構成投資建議，不保證任何報酬。</p>
+    <p>教學與作品集用途的示意工具，不構成投資建議，不保證任何報酬。</p>
+    <noscript>本頁需要啟用 JavaScript 才能使用。</noscript>
+  </header>
 
-    <form id="form" hidden>
-      <div id="questions"></div>
-      <label for="amount">投資金額（元，選填）</label>
-      <input id="amount" type="number" min="1" max="1000000000000" step="1" inputmode="numeric" aria-describedby="amount-hint">
-      <p id="amount-hint" class="muted">只用來換算各類資產的金額，不影響評分。</p>
-      <button id="submit" type="submit">查看結果</button>
-    </form>
-    <p id="message" role="alert"></p>
+  <main>
+    <div id="log" role="log" aria-live="polite" aria-label="對話內容" tabindex="0"></div>
 
-    <section id="result" tabindex="-1" aria-labelledby="level" hidden>
-      <h2 id="level"></h2>
-      <p id="score"></p>
-      <p id="cap-notice" hidden></p>
-      <h3>資產配置區間</h3>
-      <p id="illustrative">示意用途、非實務建議：題目配分與資產配置比例皆為示意值，沒有研究或回測依據。</p>
-      <table>
-        <thead>
-          <tr><th scope="col">資產</th><th scope="col">比例</th><th scope="col" id="amount-heading">金額（元）</th></tr>
-        </thead>
-        <tbody id="allocation"></tbody>
-      </table>
-      <h3>建議</h3>
-      <p id="advice"></p>
-      <h3>免責聲明</h3>
-      <p id="disclaimer"></p>
+    <section id="dock" aria-label="回答區" tabindex="-1">
+      <div id="disclaimer" aria-live="polite"></div>
+      <div id="options" role="group"></div>
+      <div id="controls" hidden>
+        <button id="back" type="button">回上一題</button>
+        <button id="restart" type="button">重新來一次</button>
+      </div>
     </section>
   </main>
+
+  <template id="result">
+    <section class="card" aria-label="資產配置區間">
+      <h3>資產配置區間</h3>
+      <p>示意用途、非實務建議：題目配分與資產配置比例皆為示意值，沒有研究或回測依據。</p>
+      <table>
+        <thead>
+          <tr><th scope="col">資產</th><th scope="col">比例</th><th scope="col" class="amount">金額（元）</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </template>
 </body>
 </html>
